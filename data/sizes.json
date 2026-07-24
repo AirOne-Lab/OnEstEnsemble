@@ -1,0 +1,6 @@
+[
+  { "size_label": "10x15", "price": 35, "category": "petit format", "technical_fee": 10, "donation": 25 },
+  { "size_label": "30x20", "price": 65, "category": "grand format", "technical_fee": 22, "donation": 43 },
+  { "size_label": "45x30", "price": 110, "category": "grand format", "technical_fee": 37, "donation": 73 },
+  { "size_label": "60x40", "price": 150, "category": "grand format", "technical_fee": 45, "donation": 105 }
+]

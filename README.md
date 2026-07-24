@@ -1,0 +1,115 @@
+# OnEstEnsemble — Galerie photo
+
+Site statique (HTML/CSS/JS, sans framework ni build) pour présenter une galerie
+de ~60 photos et recueillir des demandes d'intérêt pour des tirages en édition
+limitée.
+
+## Lancer le site en local
+
+```bash
+python3 -m http.server 8000
+```
+
+Puis ouvrir http://localhost:8000. (Un serveur local est nécessaire : ouvrir
+`index.html` directement en `file://` bloque le chargement de `data/photos.json`.)
+
+## Importer les photos
+
+Les photos et leurs métadonnées vivent dans `data/photos.json` (un tableau
+simple, aucune base de données). Pour importer un lot de photos d'un coup :
+
+```bash
+node scripts/import-photos.mjs /chemin/vers/dossier-de-photos
+```
+
+Le script copie chaque image dans `/photos`, la redimensionne pour le web
+(2000px de long côté maximum, compression JPEG qualité 82 via `sips`, l'outil
+d'image intégré à macOS — vos fichiers originaux dans le dossier source ne
+sont pas modifiés), lui attribue une référence (P001, P002…) et ajoute une
+entrée dans `data/photos.json` avec des valeurs par défaut (`edition_size: 1`,
+`remaining_large: 1`, `remaining_10x15: 3`, titre déduit du nom de fichier).
+Il ne réimporte jamais deux fois le même fichier. Éditez ensuite
+`data/photos.json` à la main pour compléter titre, description, lieu, date et
+tags.
+
+Le script utilise `sips`, disponible uniquement sur macOS.
+
+Pour supprimer une photo :
+
+```bash
+node scripts/import-photos.mjs --remove P003
+```
+
+Pour lister les photos existantes et leur stock restant :
+
+```bash
+node scripts/import-photos.mjs --list
+```
+
+## Compléter les métadonnées via un CSV
+
+Une fois les photos importées (titres placeholder, reste vide), le plus
+simple pour saisir description/lieu/date/tags en une fois est de passer par
+un tableur :
+
+```bash
+node scripts/export-csv.mjs
+```
+
+Génère `data/photos-import.csv` avec une ligne par photo (référence, titre,
+et les colonnes à compléter). Ouvrez-le dans Excel / Numbers / Google Sheets,
+remplissez :
+- `description`, `location`, `shot_date` (texte libre, ex. `2025-09-12`)
+- `tags` : plusieurs tags séparés par `;` (ex. `faune;coucher de soleil`)
+- `edition_size` : laissez vide pour ne pas y toucher, sinon `1` ou `3`
+  (à utiliser uniquement lors de cette saisie initiale — voir plus bas,
+  ça réinitialise aussi `remaining_large`)
+
+Puis réimportez :
+
+```bash
+node scripts/import-csv.mjs data/photos-import.csv
+```
+
+Chaque ligne est associée à la photo correspondante via sa référence
+(colonne `reference`) et met à jour titre/description/lieu/date/tags dans
+`data/photos.json`. Vous pouvez relancer l'export/import autant de fois que
+nécessaire.
+
+## Gestion du stock
+
+Après une vente hors ligne, éditez directement `data/photos.json` :
+décrémentez `remaining_large` (pour du 60x40/45x30/30x20) ou `remaining_10x15`
+(pour du 10x15). Le site se met à jour au prochain chargement de page.
+
+## Formulaire de demande de tirage
+
+Le bouton "Je suis intéressé·e par un tirage" ouvre un formulaire Tally en
+iframe (aucun backend à héberger). Étapes :
+
+1. Créer un compte sur https://tally.so et un formulaire avec les champs :
+   - Nom (texte court, obligatoire)
+   - Email (obligatoire)
+   - Format souhaité (liste déroulante à choix unique : 10x15 / 30x20 / 45x30 / 60x40)
+   - Message (paragraphe, optionnel)
+   - Un champ caché nommé `photo_reference`
+   - Un champ caché nommé `photo_title`
+2. Récupérer l'identifiant du formulaire dans son URL d'édition
+   (`https://tally.so/forms/XXXXXX/edit` → `XXXXXX`).
+3. Le coller dans `js/config.js`, clé `TALLY_FORM_ID`.
+
+Les deux champs cachés reçoivent automatiquement la référence et le titre de
+la photo consultée (passés en paramètre d'URL par le site) et apparaissent
+dans chaque réponse reçue sur Tally.
+
+## Personnalisation
+
+- `js/config.js` : nom de l'association bénéficiaire, identifiant du formulaire Tally.
+- `data/sizes.json` : tarifs des formats (communs à toutes les photos).
+- `css/style.css` : couleurs, typographie.
+
+## Déploiement
+
+Le site est 100% statique : n'importe quel hébergeur de fichiers statiques
+convient (Netlify, Vercel, GitHub Pages, etc.). Il suffit de déployer le
+dossier tel quel — aucune étape de build.

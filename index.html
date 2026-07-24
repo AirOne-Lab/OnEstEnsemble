@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galerie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>Galerie</h1>
+      <p class="site-subtitle">Photographies en édition limitée. Chaque tirage est produit en nombre restreint.</p>
+    </header>
+
+    <section class="filters">
+      <label>Tag
+        <select id="filter-tag">
+          <option value="">Tous</option>
+        </select>
+      </label>
+      <label>Lieu
+        <select id="filter-location">
+          <option value="">Tous</option>
+        </select>
+      </label>
+    </section>
+
+    <main id="grid" class="grid" aria-live="polite"></main>
+    <p id="empty-state" class="empty-state" hidden>Aucune photo pour l'instant.</p>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay-topbar">
+      <span id="overlay-position" class="overlay-position"></span>
+      <button class="overlay-close" id="overlay-close" aria-label="Fermer">&times;</button>
+    </div>
+
+    <div class="overlay-stage">
+      <button class="overlay-arrow overlay-arrow-left" id="arrow-prev" aria-label="Photo précédente">&#8249;</button>
+      <div class="overlay-image-wrap">
+        <img id="overlay-image" src="" alt="">
+      </div>
+      <button class="overlay-arrow overlay-arrow-right" id="arrow-next" aria-label="Photo suivante">&#8250;</button>
+    </div>
+
+    <div class="overlay-footer overlay-inset">
+      <div class="overlay-footer-left">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-meta" class="overlay-meta"></p>
+        <p id="overlay-tags" class="overlay-tags"></p>
+        <p id="overlay-description" class="overlay-description"></p>
+      </div>
+
+      <div class="overlay-footer-right">
+        <div id="overlay-availability" class="overlay-availability" hidden>
+          <p class="availability-heading">Tirages disponibles</p>
+          <p id="avail-large"></p>
+          <p id="avail-small"></p>
+        </div>
+        <button id="cta-interest" class="cta" hidden>Je suis intéressé·e par un tirage numéroté</button>
+        <span id="badge-sold-out" class="badge-sold-out" hidden>Épuisé</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="request-modal" class="modal" hidden>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close" aria-label="Fermer">&times;</button>
+      <h3>Je suis intéressé·e par un tirage numéroté</h3>
+      <p class="association-mention"></p>
+      <p class="print-nature">Tirage d'art pigmentaire, certifié Digigraphie®, sur papier fine art. Ce procédé garantit une qualité et une stabilité des couleurs supérieures, pour une conservation optimale dans le temps.</p>
+
+      <div class="format-group" id="format-group-large">
+        <h4>Grands formats</h4>
+        <table class="sizes-table">
+          <thead>
+            <tr><th>Format</th><th>Don Surfrider</th><th>Prix</th><th>Frais techniques</th></tr>
+          </thead>
+          <tbody id="sizes-table-large"></tbody>
+        </table>
+        <p id="avail-large-modal" class="group-availability"></p>
+        <p id="edition-mention" class="edition-mention"></p>
+      </div>
+
+      <div class="format-group" id="format-group-small">
+        <h4>Petit format</h4>
+        <table class="sizes-table">
+          <thead>
+            <tr><th>Format</th><th>Don Surfrider</th><th>Prix</th><th>Frais techniques</th></tr>
+          </thead>
+          <tbody id="sizes-table-small"></tbody>
+        </table>
+        <p id="avail-small-modal" class="group-availability"></p>
+      </div>
+
+      <iframe id="tally-iframe" title="Formulaire de demande de tirage" src="" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
