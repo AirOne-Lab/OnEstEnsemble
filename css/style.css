@@ -110,7 +110,7 @@ body {
 }
 
 .chapter-section {
-  margin-bottom: 5rem;
+  margin-bottom: 7.5rem;
   scroll-margin-top: 1.5rem;
 }
 
@@ -504,14 +504,13 @@ body {
 }
 
 .print-nature {
-  font-size: 0.78rem;
-  font-style: italic;
+  font-size: 0.85rem;
   color: var(--muted);
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
 }
 
 .format-group {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
   transition: opacity 0.2s ease;
 }
 
@@ -520,12 +519,12 @@ body {
 }
 
 .format-group h4 {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted);
-  font-weight: 400;
-  margin: 0 0 0.4rem;
+  color: var(--text);
+  font-weight: 700;
+  margin: 0 0 0.5rem;
 }
 
 .sizes-table {
@@ -544,38 +543,48 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.sizes-table th.col-donation {
+  color: var(--text);
+  font-weight: 700;
+}
+
 .sizes-table td {
   padding: 0.35rem 0.5rem 0.35rem 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.8rem;
 }
 
-.sizes-table td.col-donation,
 .sizes-table td.col-price {
   font-weight: 700;
   color: var(--text);
+}
+
+.sizes-table td.col-donation {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.9rem;
 }
 
 .sizes-table td.col-fee {
   color: var(--muted);
 }
 
+.edition-mention {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}
+
 .group-availability {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--text);
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
 }
 
 .group-availability.is-sold-out {
   font-weight: 400;
   color: var(--muted);
-}
-
-.edition-mention {
-  font-size: 0.72rem;
-  color: var(--muted);
-  margin: 0.3rem 0 0;
 }
 
 .association-mention {
@@ -638,7 +647,7 @@ body {
   }
 
   .chapter-section {
-    margin-bottom: 3.5rem;
+    margin-bottom: 5rem;
   }
 
   .overlay-arrow {

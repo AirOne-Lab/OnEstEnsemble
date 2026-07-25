@@ -20,7 +20,7 @@ const availLargeModal = document.getElementById("avail-large-modal");
 const availSmallModal = document.getElementById("avail-small-modal");
 const formatGroupLarge = document.getElementById("format-group-large");
 const formatGroupSmall = document.getElementById("format-group-small");
-const editionMention = document.getElementById("edition-mention");
+const editionMention = document.getElementById("edition-mention-large");
 const ctaInterest = document.getElementById("cta-interest");
 const badgeSoldOut = document.getElementById("badge-sold-out");
 const associationMention = document.querySelector(".association-mention");
@@ -79,7 +79,7 @@ const SMALL_FORMAT_TOTAL = 3;
 
 function setAvailabilityText(el, remaining, total, { groupEl, label } = {}) {
   const soldOut = remaining <= 0;
-  const text = soldOut ? "Plus d'exemplaires disponibles" : `${remaining}/${total} disponibles`;
+  const text = soldOut ? "Plus d'exemplaires disponibles" : `${remaining}/${total} disponible${remaining > 1 ? "s" : ""}`;
   el.textContent = label ? `${label} — ${text}` : text;
   el.classList.toggle("is-sold-out", soldOut);
   if (groupEl) groupEl.classList.toggle("is-sold-out", soldOut);
@@ -158,7 +158,7 @@ function renderGrid() {
 }
 
 function sizeRow(size) {
-  return `<tr><td>${escapeHtml(size.size_label)}</td><td class="col-donation">${size.donation} €</td><td class="col-price">${size.price} €</td><td class="col-fee">~${size.technical_fee} €</td></tr>`;
+  return `<tr><td>${escapeHtml(size.size_label)}</td><td class="col-price">${size.price} €</td><td class="col-donation">${size.donation} €</td><td class="col-fee">~${size.technical_fee} €</td></tr>`;
 }
 
 function renderSizesTable(photo) {
@@ -188,7 +188,7 @@ function renderDetail(photo) {
   overlayTags.hidden = !(photo.tags || []).length;
 
   renderSizesTable(photo);
-  associationMention.innerHTML = `Les bénéfices sont intégralement reversés à l'association <a href="${escapeHtml(window.CONFIG.ASSOCIATION_URL)}" target="_blank" rel="noopener">${escapeHtml(window.CONFIG.ASSOCIATION_NAME)}</a>.`;
+  associationMention.innerHTML = `Bénéfices intégralement reversés à l'association <a href="${escapeHtml(window.CONFIG.ASSOCIATION_URL)}" target="_blank" rel="noopener">${escapeHtml(window.CONFIG.ASSOCIATION_NAME)}</a>.`;
 
   const available = isAvailable(photo);
   overlayAvailability.hidden = !available;
