@@ -44,7 +44,7 @@ function formatDateFr(isoDate) {
   return `${day} ${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${year}`;
 }
 
-const CHAPTERS = ["Aqua", "Terra", "Ignis", "Aer", "Fera", "Homo", "Reserve"];
+const CHAPTERS = ["Selection", "Aqua", "Terra", "Ignis", "Aer", "Fera", "Homo", "Reserve"];
 const OTHER_CHAPTER = "Autres";
 
 function chapterLabel(photo) {
@@ -139,7 +139,7 @@ function renderGrid() {
 
   const chaptersPresent = [...new Set(visiblePhotos.map(chapterLabel))];
   chapterNav.hidden = chaptersPresent.length < 2;
-  chapterNav.innerHTML = chaptersPresent.map((label) => `<a href="#chapter-${slugify(label)}">${escapeHtml(label)}</a>`).join("");
+  chapterNav.innerHTML = chaptersPresent.map((label) => `<a href="#chapter-${slugify(label)}"${label === "Selection" ? ' class="chapter-nav-featured"' : ""}>${escapeHtml(label)}</a>`).join("");
 
   let html = "";
   let currentChapter = null;

@@ -109,6 +109,11 @@ body {
   border-bottom-color: var(--text);
 }
 
+.chapter-nav a.chapter-nav-featured {
+  font-weight: 700;
+  color: var(--text);
+}
+
 .chapter-section {
   margin-bottom: 7.5rem;
   scroll-margin-top: 1.5rem;
@@ -506,7 +511,7 @@ body {
 .print-nature {
   font-size: 0.85rem;
   color: var(--muted);
-  margin: 0 0 1.5rem;
+  margin: 0 0 2rem;
 }
 
 .format-group {
@@ -524,7 +529,7 @@ body {
   letter-spacing: 0.05em;
   color: var(--text);
   font-weight: 700;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.3rem;
 }
 
 .sizes-table {
@@ -543,7 +548,7 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-.sizes-table th.col-donation {
+.sizes-table th.col-price {
   color: var(--text);
   font-weight: 700;
 }
@@ -560,26 +565,25 @@ body {
 }
 
 .sizes-table td.col-donation {
-  font-weight: 700;
+  font-weight: 400;
   color: var(--text);
-  font-size: 0.9rem;
 }
 
 .sizes-table td.col-fee {
-  color: var(--muted);
+  color: #999;
 }
 
 .edition-mention {
   font-size: 0.72rem;
   color: var(--muted);
-  margin: 0.5rem 0 0;
+  margin: 0 0 0.4rem;
 }
 
 .group-availability {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--text);
-  margin: 0.4rem 0 0;
+  margin: 0 0 1rem;
 }
 
 .group-availability.is-sold-out {
@@ -590,7 +594,7 @@ body {
 .association-mention {
   font-size: 0.85rem;
   color: var(--muted);
-  margin: 0 0 1rem;
+  margin: 0 0 0.35rem;
 }
 
 .association-mention a {
