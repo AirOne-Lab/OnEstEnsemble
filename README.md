@@ -93,6 +93,14 @@ valeur non reconnue) sont regroupées dans une section "Autres" à la fin.
 L'assignation se fait via la colonne `chapter` du CSV (voir ci-dessus) ou
 directement dans `data/photos.json`.
 
+Si vous réorganisez les photos entre les sous-dossiers de `_Galerie` après
+import (pour changer leur chapitre), resynchronisez `data/photos.json` avec
+l'emplacement actuel des fichiers :
+
+```bash
+node scripts/sync-chapters.mjs
+```
+
 ## Gestion du stock
 
 Après une vente hors ligne, éditez directement `data/photos.json` :
