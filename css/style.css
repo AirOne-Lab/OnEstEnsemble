@@ -111,7 +111,12 @@ body {
 
 .chapter-nav a.chapter-nav-featured {
   font-weight: 700;
-  color: var(--text);
+  color: #1b4b5a;
+}
+
+.chapter-nav a.chapter-nav-featured:hover {
+  color: #1b4b5a;
+  border-bottom-color: #1b4b5a;
 }
 
 .chapter-section {
@@ -128,6 +133,10 @@ body {
   font-weight: 400;
   font-size: 2rem;
   margin: 0 0 1.5rem;
+}
+
+.chapter-title-featured {
+  color: #1b4b5a;
 }
 
 .grid {

@@ -10,6 +10,7 @@ const PHOTOS_DIR = path.join(ROOT, "photos");
 const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const MAX_DIMENSION = 2000;
 const JPEG_QUALITY = 82;
+const FEATURED_FOLDER = "Selection";
 
 function shrinkForWeb(filePath, ext) {
   const args = ["-Z", String(MAX_DIMENSION)];
@@ -43,23 +44,35 @@ function titleFromFilename(filename) {
 
 function collectImages(sourceDir) {
   // Fichiers à la racine (pas de chapitre) + un niveau de sous-dossiers (chapitre = nom du dossier).
+  // Le dossier "Selection" ne définit pas de chapitre : il marque juste featured=true
+  // sur des photos qui appartiennent par ailleurs à un vrai chapitre.
   const entries = fs.readdirSync(sourceDir, { withFileTypes: true });
-  const found = [];
+  const byFile = new Map();
+
+  const upsert = (file, dir, { chapter, featured }) => {
+    const existing = byFile.get(file) || { file, dir, chapter: "", featured: false };
+    if (chapter !== undefined) {
+      existing.chapter = chapter;
+      existing.dir = dir;
+    }
+    if (featured) existing.featured = true;
+    byFile.set(file, existing);
+  };
 
   for (const entry of entries) {
     if (entry.isFile() && IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
-      found.push({ file: entry.name, dir: sourceDir, chapter: "" });
+      upsert(entry.name, sourceDir, { chapter: "" });
     } else if (entry.isDirectory()) {
       const subDir = path.join(sourceDir, entry.name);
+      const isFeaturedFolder = entry.name === FEATURED_FOLDER;
       for (const sub of fs.readdirSync(subDir, { withFileTypes: true })) {
-        if (sub.isFile() && IMAGE_EXTENSIONS.has(path.extname(sub.name).toLowerCase())) {
-          found.push({ file: sub.name, dir: subDir, chapter: entry.name });
-        }
+        if (!sub.isFile() || !IMAGE_EXTENSIONS.has(path.extname(sub.name).toLowerCase())) continue;
+        upsert(sub.name, subDir, isFeaturedFolder ? { featured: true } : { chapter: entry.name });
       }
     }
   }
 
-  return found;
+  return [...byFile.values()];
 }
 
 function importFolder(sourceDir) {
@@ -75,7 +88,7 @@ function importFolder(sourceDir) {
   fs.mkdirSync(PHOTOS_DIR, { recursive: true });
 
   let imported = 0;
-  for (const { file, dir, chapter } of images) {
+  for (const { file, dir, chapter, featured } of images) {
     if (alreadyImported.has(file)) continue;
 
     const reference = nextReference(photos);
@@ -93,6 +106,7 @@ function importFolder(sourceDir) {
       shot_date: "",
       tags: [],
       chapter,
+      featured,
       image: `photos/${destName}`,
       edition_size: 1,
       remaining_large: 1,
@@ -100,7 +114,8 @@ function importFolder(sourceDir) {
       source_filename: file,
     });
 
-    console.log(`Importé : ${file} → ${reference} (${destName})${chapter ? ` [${chapter}]` : ""}`);
+    const suffix = [chapter && chapter, featured && "featured"].filter(Boolean).join(", ");
+    console.log(`Importé : ${file} → ${reference} (${destName})${suffix ? ` [${suffix}]` : ""}`);
     imported += 1;
   }
 

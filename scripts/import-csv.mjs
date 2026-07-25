@@ -12,9 +12,11 @@ const csvPath = process.argv[2];
 if (!csvPath) {
   console.log(`Usage : node scripts/import-csv.mjs <fichier.csv>
 
-Colonnes attendues : reference,title,description,location,shot_date,tags,chapter,edition_size
+Colonnes attendues : reference,title,description,location,shot_date,tags,chapter,featured,edition_size
 - tags : plusieurs tags séparés par ";"
 - chapter : un des chapitres (${CHAPTERS.join(", ")}), ou vide
+- featured : "oui" pour mettre en avant dans la section Selection (en plus de
+  son chapitre, pas à la place), vide sinon
 - edition_size : laisser vide pour ne pas toucher au stock ; sinon 1 ou 3
   (met aussi à jour remaining_large en conséquence — à utiliser uniquement
   pour la saisie initiale, pas pour une vente).`);
@@ -46,6 +48,8 @@ for (const row of rows) {
   } else {
     photo.chapter = row.chapter || "";
   }
+
+  photo.featured = /^oui$/i.test((row.featured || "").trim());
 
   if (row.edition_size) {
     const size = Number(row.edition_size);

@@ -44,7 +44,7 @@ function formatDateFr(isoDate) {
   return `${day} ${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${year}`;
 }
 
-const CHAPTERS = ["Selection", "Aqua", "Terra", "Ignis", "Aer", "Fera", "Homo", "Reserve"];
+const CHAPTERS = ["Aqua", "Terra", "Ignis", "Aer", "Fera", "Homo", "Reserve"];
 const OTHER_CHAPTER = "Autres";
 
 function chapterLabel(photo) {
@@ -137,11 +137,23 @@ function thumbHtml(photo, index) {
 function renderGrid() {
   emptyState.hidden = visiblePhotos.length > 0;
 
+  const featuredEntries = visiblePhotos
+    .map((photo, index) => ({ photo, index }))
+    .filter(({ photo }) => photo.featured);
+
   const chaptersPresent = [...new Set(visiblePhotos.map(chapterLabel))];
-  chapterNav.hidden = chaptersPresent.length < 2;
-  chapterNav.innerHTML = chaptersPresent.map((label) => `<a href="#chapter-${slugify(label)}"${label === "Selection" ? ' class="chapter-nav-featured"' : ""}>${escapeHtml(label)}</a>`).join("");
+  const navLabels = [...(featuredEntries.length ? ["Selection"] : []), ...chaptersPresent];
+  chapterNav.hidden = navLabels.length < 2;
+  chapterNav.innerHTML = navLabels.map((label) => `<a href="#chapter-${slugify(label)}"${label === "Selection" ? ' class="chapter-nav-featured"' : ""}>${escapeHtml(label)}</a>`).join("");
 
   let html = "";
+
+  if (featuredEntries.length) {
+    html += `<section class="chapter-section" id="chapter-selection"><h2 class="chapter-title chapter-title-featured">Selection</h2><div class="grid">`;
+    html += featuredEntries.map(({ photo, index }) => thumbHtml(photo, index)).join("");
+    html += "</div></section>";
+  }
+
   let currentChapter = null;
   visiblePhotos.forEach((photo, index) => {
     const label = chapterLabel(photo);

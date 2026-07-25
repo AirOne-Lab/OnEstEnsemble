@@ -66,8 +66,11 @@ et les colonnes à compléter). Ouvrez-le dans Excel / Numbers / Google Sheets,
 remplissez :
 - `description`, `location`, `shot_date` (texte libre, ex. `2025-09-12`)
 - `tags` : plusieurs tags séparés par `;` (ex. `faune;coucher de soleil`)
-- `chapter` : un des chapitres (`Aqua`, `Terra`, `Ignis`, `Aer`, `Fera`, `Homo`),
+- `chapter` : un des chapitres (`Aqua`, `Terra`, `Ignis`, `Aer`, `Fera`, `Homo`, `Reserve`),
   ou vide pour laisser la photo dans "Autres"
+- `featured` : `oui` pour mettre la photo en avant dans la section "Selection"
+  en tête de galerie, en plus de son chapitre (elle reste aussi visible dans
+  son chapitre normal) ; vide sinon
 - `edition_size` : laissez vide pour ne pas y toucher, sinon `1` ou `3`
   (à utiliser uniquement lors de cette saisie initiale — voir plus bas,
   ça réinitialise aussi `remaining_large`)
@@ -92,6 +95,13 @@ directement à une section. Les photos sans chapitre assigné (ou avec une
 valeur non reconnue) sont regroupées dans une section "Autres" à la fin.
 L'assignation se fait via la colonne `chapter` du CSV (voir ci-dessus) ou
 directement dans `data/photos.json`.
+
+Un dossier `Selection/` dans `_Galerie` fonctionne différemment : il ne
+définit pas de chapitre, il marque les photos qu'il contient comme
+`featured: true`. Ces photos apparaissent dans une section "Selection" mise
+en avant (gras, couleur `#1b4b5a`, en tête de galerie) **en plus** de leur
+chapitre habituel — elles ne le quittent pas. En pratique, mettez une copie
+du fichier dans `Selection/` tout en le laissant dans son chapitre d'origine.
 
 Si vous réorganisez les photos entre les sous-dossiers de `_Galerie` après
 import (pour changer leur chapitre), resynchronisez `data/photos.json` avec

@@ -11,7 +11,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC00300.jpeg",
-    "chapter": "Selection"
+    "chapter": "Aqua",
+    "featured": true
   },
   {
     "reference": "P002",
@@ -25,7 +26,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC00703.jpeg",
-    "chapter": "Selection"
+    "chapter": "Fera",
+    "featured": true
   },
   {
     "reference": "P003",
@@ -39,7 +41,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC01885.jpeg",
-    "chapter": "Selection"
+    "chapter": "Fera",
+    "featured": true
   },
   {
     "reference": "P004",
@@ -53,7 +56,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC03188.jpeg",
-    "chapter": "Selection"
+    "chapter": "Aqua",
+    "featured": true
   },
   {
     "reference": "P005",
@@ -67,7 +71,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC05119.jpeg",
-    "chapter": "Selection"
+    "chapter": "Ignis",
+    "featured": true
   },
   {
     "reference": "P006",
@@ -85,7 +90,8 @@
     "remaining_large": 3,
     "remaining_10x15": 3,
     "source_filename": "DSC06549.jpeg",
-    "chapter": "Selection"
+    "chapter": "Ignis",
+    "featured": true
   },
   {
     "reference": "P007",
@@ -99,7 +105,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC06809.jpeg",
-    "chapter": "Selection"
+    "chapter": "Fera",
+    "featured": true
   },
   {
     "reference": "P008",
@@ -113,7 +120,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC07105.jpeg",
-    "chapter": "Selection"
+    "chapter": "Fera",
+    "featured": true
   },
   {
     "reference": "P009",
@@ -127,7 +135,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC07300.jpeg",
-    "chapter": "Selection"
+    "chapter": "Aqua",
+    "featured": true
   },
   {
     "reference": "P010",
@@ -141,7 +150,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC07887 2.jpeg",
-    "chapter": "Selection"
+    "chapter": "Fera",
+    "featured": true
   },
   {
     "reference": "P011",
@@ -155,7 +165,8 @@
     "remaining_large": 1,
     "remaining_10x15": 3,
     "source_filename": "DSC08860.jpeg",
-    "chapter": "Selection"
+    "chapter": "Homo",
+    "featured": true
   },
   {
     "reference": "P012",
@@ -169,7 +180,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC00110.jpeg"
+    "source_filename": "DSC00110.jpeg",
+    "featured": false
   },
   {
     "reference": "P013",
@@ -183,7 +195,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC00545.jpeg"
+    "source_filename": "DSC00545.jpeg",
+    "featured": false
   },
   {
     "reference": "P014",
@@ -197,7 +210,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC00761.jpeg"
+    "source_filename": "DSC00761.jpeg",
+    "featured": false
   },
   {
     "reference": "P015",
@@ -211,7 +225,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC01250.jpeg"
+    "source_filename": "DSC01250.jpeg",
+    "featured": false
   },
   {
     "reference": "P016",
@@ -225,7 +240,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC01632.jpeg"
+    "source_filename": "DSC01632.jpeg",
+    "featured": false
   },
   {
     "reference": "P017",
@@ -239,7 +255,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC02060.jpeg"
+    "source_filename": "DSC02060.jpeg",
+    "featured": false
   },
   {
     "reference": "P018",
@@ -253,7 +270,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC02162.jpeg"
+    "source_filename": "DSC02162.jpeg",
+    "featured": false
   },
   {
     "reference": "P019",
@@ -267,7 +285,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC02458.jpeg"
+    "source_filename": "DSC02458.jpeg",
+    "featured": false
   },
   {
     "reference": "P020",
@@ -281,7 +300,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC02554.jpeg"
+    "source_filename": "DSC02554.jpeg",
+    "featured": false
   },
   {
     "reference": "P021",
@@ -295,7 +315,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC03093.jpeg"
+    "source_filename": "DSC03093.jpeg",
+    "featured": false
   },
   {
     "reference": "P022",
@@ -309,7 +330,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC03559.jpeg"
+    "source_filename": "DSC03559.jpeg",
+    "featured": false
   },
   {
     "reference": "P023",
@@ -323,7 +345,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC03771.jpeg"
+    "source_filename": "DSC03771.jpeg",
+    "featured": false
   },
   {
     "reference": "P024",
@@ -337,7 +360,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC03861.jpeg"
+    "source_filename": "DSC03861.jpeg",
+    "featured": false
   },
   {
     "reference": "P025",
@@ -351,7 +375,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04076.jpeg"
+    "source_filename": "DSC04076.jpeg",
+    "featured": false
   },
   {
     "reference": "P026",
@@ -365,7 +390,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04081.jpeg"
+    "source_filename": "DSC04081.jpeg",
+    "featured": false
   },
   {
     "reference": "P027",
@@ -379,7 +405,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04408.jpeg"
+    "source_filename": "DSC04408.jpeg",
+    "featured": false
   },
   {
     "reference": "P028",
@@ -393,7 +420,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04668.jpeg"
+    "source_filename": "DSC04668.jpeg",
+    "featured": false
   },
   {
     "reference": "P029",
@@ -407,7 +435,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04720.jpeg"
+    "source_filename": "DSC04720.jpeg",
+    "featured": false
   },
   {
     "reference": "P030",
@@ -421,7 +450,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04759.jpeg"
+    "source_filename": "DSC04759.jpeg",
+    "featured": false
   },
   {
     "reference": "P031",
@@ -435,7 +465,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC04954.jpeg"
+    "source_filename": "DSC04954.jpeg",
+    "featured": false
   },
   {
     "reference": "P032",
@@ -444,12 +475,13 @@
     "location": "",
     "shot_date": "",
     "tags": [],
-    "chapter": "Selection",
+    "chapter": "Aer",
     "image": "photos/P032.jpeg",
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC05227.jpeg"
+    "source_filename": "DSC05227.jpeg",
+    "featured": true
   },
   {
     "reference": "P033",
@@ -463,7 +495,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC05571.jpeg"
+    "source_filename": "DSC05571.jpeg",
+    "featured": false
   },
   {
     "reference": "P034",
@@ -477,7 +510,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC05622.jpeg"
+    "source_filename": "DSC05622.jpeg",
+    "featured": false
   },
   {
     "reference": "P035",
@@ -491,7 +525,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC06622.jpeg"
+    "source_filename": "DSC06622.jpeg",
+    "featured": false
   },
   {
     "reference": "P036",
@@ -505,7 +540,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07382-1.jpeg"
+    "source_filename": "DSC07382-1.jpeg",
+    "featured": false
   },
   {
     "reference": "P037",
@@ -519,7 +555,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07515.jpeg"
+    "source_filename": "DSC07515.jpeg",
+    "featured": false
   },
   {
     "reference": "P038",
@@ -533,7 +570,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07555.jpeg"
+    "source_filename": "DSC07555.jpeg",
+    "featured": false
   },
   {
     "reference": "P039",
@@ -547,7 +585,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07577.jpeg"
+    "source_filename": "DSC07577.jpeg",
+    "featured": false
   },
   {
     "reference": "P040",
@@ -561,7 +600,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07586.jpeg"
+    "source_filename": "DSC07586.jpeg",
+    "featured": false
   },
   {
     "reference": "P041",
@@ -575,7 +615,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07588.jpeg"
+    "source_filename": "DSC07588.jpeg",
+    "featured": false
   },
   {
     "reference": "P042",
@@ -589,7 +630,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07648.jpeg"
+    "source_filename": "DSC07648.jpeg",
+    "featured": false
   },
   {
     "reference": "P043",
@@ -603,7 +645,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07702.jpeg"
+    "source_filename": "DSC07702.jpeg",
+    "featured": false
   },
   {
     "reference": "P044",
@@ -617,7 +660,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC07882.jpeg"
+    "source_filename": "DSC07882.jpeg",
+    "featured": false
   },
   {
     "reference": "P045",
@@ -631,7 +675,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08040.jpeg"
+    "source_filename": "DSC08040.jpeg",
+    "featured": false
   },
   {
     "reference": "P046",
@@ -645,7 +690,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08121.jpeg"
+    "source_filename": "DSC08121.jpeg",
+    "featured": false
   },
   {
     "reference": "P047",
@@ -659,7 +705,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08140.jpeg"
+    "source_filename": "DSC08140.jpeg",
+    "featured": false
   },
   {
     "reference": "P048",
@@ -673,7 +720,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08152.jpeg"
+    "source_filename": "DSC08152.jpeg",
+    "featured": false
   },
   {
     "reference": "P049",
@@ -687,7 +735,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08209.jpeg"
+    "source_filename": "DSC08209.jpeg",
+    "featured": false
   },
   {
     "reference": "P050",
@@ -701,7 +750,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08315.jpeg"
+    "source_filename": "DSC08315.jpeg",
+    "featured": false
   },
   {
     "reference": "P051",
@@ -715,7 +765,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08671.jpeg"
+    "source_filename": "DSC08671.jpeg",
+    "featured": false
   },
   {
     "reference": "P052",
@@ -729,7 +780,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08741.jpeg"
+    "source_filename": "DSC08741.jpeg",
+    "featured": false
   },
   {
     "reference": "P053",
@@ -743,7 +795,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08921.jpeg"
+    "source_filename": "DSC08921.jpeg",
+    "featured": false
   },
   {
     "reference": "P054",
@@ -757,7 +810,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC08989.jpeg"
+    "source_filename": "DSC08989.jpeg",
+    "featured": false
   },
   {
     "reference": "P055",
@@ -771,7 +825,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC09054.jpeg"
+    "source_filename": "DSC09054.jpeg",
+    "featured": false
   },
   {
     "reference": "P056",
@@ -785,7 +840,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC09474.jpeg"
+    "source_filename": "DSC09474.jpeg",
+    "featured": false
   },
   {
     "reference": "P057",
@@ -799,7 +855,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC09625.jpeg"
+    "source_filename": "DSC09625.jpeg",
+    "featured": false
   },
   {
     "reference": "P058",
@@ -813,7 +870,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC09912.jpeg"
+    "source_filename": "DSC09912.jpeg",
+    "featured": false
   },
   {
     "reference": "P059",
@@ -827,7 +885,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "DSC09978.jpeg"
+    "source_filename": "DSC09978.jpeg",
+    "featured": false
   },
   {
     "reference": "P060",
@@ -841,7 +900,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "EE85ACF3-3131-414D-B7FF-C04EEF70F78C_1_105_c 2.jpeg"
+    "source_filename": "EE85ACF3-3131-414D-B7FF-C04EEF70F78C_1_105_c 2.jpeg",
+    "featured": false
   },
   {
     "reference": "P061",
@@ -855,7 +915,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 001.jpeg"
+    "source_filename": "Photo Album 1 - 001.jpeg",
+    "featured": false
   },
   {
     "reference": "P062",
@@ -869,7 +930,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 002.jpeg"
+    "source_filename": "Photo Album 1 - 002.jpeg",
+    "featured": false
   },
   {
     "reference": "P063",
@@ -883,7 +945,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 003.jpeg"
+    "source_filename": "Photo Album 1 - 003.jpeg",
+    "featured": false
   },
   {
     "reference": "P064",
@@ -897,7 +960,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 004.jpeg"
+    "source_filename": "Photo Album 1 - 004.jpeg",
+    "featured": false
   },
   {
     "reference": "P065",
@@ -911,7 +975,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 005.jpeg"
+    "source_filename": "Photo Album 1 - 005.jpeg",
+    "featured": false
   },
   {
     "reference": "P066",
@@ -925,7 +990,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 006.jpeg"
+    "source_filename": "Photo Album 1 - 006.jpeg",
+    "featured": false
   },
   {
     "reference": "P067",
@@ -939,7 +1005,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 007.jpeg"
+    "source_filename": "Photo Album 1 - 007.jpeg",
+    "featured": false
   },
   {
     "reference": "P068",
@@ -953,7 +1020,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 008.jpeg"
+    "source_filename": "Photo Album 1 - 008.jpeg",
+    "featured": false
   },
   {
     "reference": "P069",
@@ -967,7 +1035,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 009.jpeg"
+    "source_filename": "Photo Album 1 - 009.jpeg",
+    "featured": false
   },
   {
     "reference": "P070",
@@ -981,7 +1050,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 010.jpeg"
+    "source_filename": "Photo Album 1 - 010.jpeg",
+    "featured": false
   },
   {
     "reference": "P071",
@@ -995,7 +1065,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 011.jpeg"
+    "source_filename": "Photo Album 1 - 011.jpeg",
+    "featured": false
   },
   {
     "reference": "P072",
@@ -1009,7 +1080,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 012.jpeg"
+    "source_filename": "Photo Album 1 - 012.jpeg",
+    "featured": false
   },
   {
     "reference": "P073",
@@ -1023,7 +1095,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 013.jpeg"
+    "source_filename": "Photo Album 1 - 013.jpeg",
+    "featured": false
   },
   {
     "reference": "P074",
@@ -1037,7 +1110,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 014.jpeg"
+    "source_filename": "Photo Album 1 - 014.jpeg",
+    "featured": false
   },
   {
     "reference": "P075",
@@ -1051,7 +1125,8 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "Photo Album 1 - 015.jpeg"
+    "source_filename": "Photo Album 1 - 015.jpeg",
+    "featured": false
   },
   {
     "reference": "P076",
@@ -1065,6 +1140,7 @@
     "edition_size": 1,
     "remaining_large": 1,
     "remaining_10x15": 3,
-    "source_filename": "__Photo Album 1 - 01.jpg"
+    "source_filename": "__Photo Album 1 - 01.jpg",
+    "featured": false
   }
 ]
