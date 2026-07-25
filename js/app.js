@@ -1,4 +1,5 @@
-const grid = document.getElementById("grid");
+const gridContainer = document.getElementById("grid-container");
+const chapterNav = document.getElementById("chapter-nav");
 const emptyState = document.getElementById("empty-state");
 const filterTag = document.getElementById("filter-tag");
 const filterLocation = document.getElementById("filter-location");
@@ -41,6 +42,22 @@ function formatDateFr(isoDate) {
   const monthName = FRENCH_MONTHS[month - 1];
   if (!year || !month || !day || !monthName) return isoDate;
   return `${day} ${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${year}`;
+}
+
+const CHAPTERS = ["Aqua", "Terra", "Ignis", "Aer", "Fera", "Homo", "Reserve"];
+const OTHER_CHAPTER = "Autres";
+
+function chapterLabel(photo) {
+  return CHAPTERS.includes(photo.chapter) ? photo.chapter : OTHER_CHAPTER;
+}
+
+function chapterOrder(photo) {
+  const index = CHAPTERS.indexOf(photo.chapter);
+  return index === -1 ? CHAPTERS.length : index;
+}
+
+function slugify(value) {
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
 }
 
 let allPhotos = [];
@@ -100,12 +117,12 @@ function applyFilters() {
     const matchesLocation = !location || photo.location === location;
     return matchesTag && matchesLocation;
   });
+  visiblePhotos.sort((a, b) => chapterOrder(a) - chapterOrder(b));
   renderGrid();
 }
 
-function renderGrid() {
-  emptyState.hidden = visiblePhotos.length > 0;
-  grid.innerHTML = visiblePhotos.map((photo, index) => `
+function thumbHtml(photo, index) {
+  return `
     <button class="thumb" data-index="${index}">
       <img src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.title)}" loading="lazy">
       <span class="thumb-overlay">
@@ -114,7 +131,30 @@ function renderGrid() {
         ${photo.location ? `<span class="thumb-location">${escapeHtml(photo.location)}</span>` : ""}
       </span>
     </button>
-  `).join("");
+  `;
+}
+
+function renderGrid() {
+  emptyState.hidden = visiblePhotos.length > 0;
+
+  const chaptersPresent = [...new Set(visiblePhotos.map(chapterLabel))];
+  chapterNav.hidden = chaptersPresent.length < 2;
+  chapterNav.innerHTML = chaptersPresent.map((label) => `<a href="#chapter-${slugify(label)}">${escapeHtml(label)}</a>`).join("");
+
+  let html = "";
+  let currentChapter = null;
+  visiblePhotos.forEach((photo, index) => {
+    const label = chapterLabel(photo);
+    if (label !== currentChapter) {
+      if (currentChapter !== null) html += "</div></section>";
+      html += `<section class="chapter-section" id="chapter-${slugify(label)}"><h2 class="chapter-title">${escapeHtml(label)}</h2><div class="grid">`;
+      currentChapter = label;
+    }
+    html += thumbHtml(photo, index);
+  });
+  if (currentChapter !== null) html += "</div></section>";
+
+  gridContainer.innerHTML = html;
 }
 
 function sizeRow(size) {
@@ -213,7 +253,7 @@ function closeRequestModal() {
   }, MODAL_TRANSITION_MS);
 }
 
-grid.addEventListener("click", (event) => {
+gridContainer.addEventListener("click", (event) => {
   const thumb = event.target.closest(".thumb");
   if (thumb) openDetail(Number(thumb.dataset.index));
 });

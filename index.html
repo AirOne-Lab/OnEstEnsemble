@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galerie</title>
+  <title>On Est Ensemble</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,8 +12,12 @@
 <body>
   <div class="page">
     <header class="site-header">
-      <h1>Galerie</h1>
-      <p class="site-subtitle">Photographies en édition limitée. Chaque tirage est produit en nombre restreint.</p>
+      <h1>On Est Ensemble</h1>
+      <div class="site-subtitle">
+        <p>Ces photographies ont été prises au fil de notre exploration du monde, entre octobre 2024 et décembre 2025 : Afrique, Amérique du Sud, Amérique centrale, Amérique du Nord, Asie de l'Est, Asie centrale et Europe.</p>
+        <p>Ce voyage nous a rendus pleinement conscients de la fragilité de notre espace de vie commun. Nous souhaitons aujourd'hui transmettre cette prise de conscience à travers cette galerie, On Est Ensemble — un nom qui porte en lui la solidarité, le soutien mutuel et l'unité, des valeurs essentielles face aux grands bouleversements qui dessinent notre avenir, à commencer par le changement climatique.</p>
+        <p>Nous croyons que toute action compte, aussi modeste soit-elle, dès lors qu'elle contribue à construire des futurs préférables. C'est pourquoi ces photographies sont proposées à la vente en tirage limité, dont l'intégralité des bénéfices sera reversée à l'association <a href="https://surfrider.eu" target="_blank" rel="noopener">Surfrider Foundation</a>, qui œuvre pour la protection des océans et du littoral.</p>
+      </div>
     </header>
 
     <section class="filters">
@@ -29,7 +33,9 @@
       </label>
     </section>
 
-    <main id="grid" class="grid" aria-live="polite"></main>
+    <nav id="chapter-nav" class="chapter-nav" aria-label="Chapitres"></nav>
+
+    <main id="grid-container" aria-live="polite"></main>
     <p id="empty-state" class="empty-state" hidden>Aucune photo pour l'instant.</p>
   </div>
 

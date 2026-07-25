@@ -7,7 +7,7 @@ import { toCsvRow } from "./csv.mjs";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PHOTOS_JSON = path.join(ROOT, "data", "photos.json");
 
-const HEADER = ["reference", "title", "description", "location", "shot_date", "tags", "edition_size"];
+const HEADER = ["reference", "title", "description", "location", "shot_date", "tags", "chapter", "edition_size"];
 
 const outPath = path.resolve(process.argv[2] || "data/photos-import.csv");
 
@@ -22,6 +22,7 @@ for (const p of photos) {
     p.location,
     p.shot_date,
     (p.tags || []).join(";"),
+    p.chapter,
     p.edition_size,
   ]));
 }

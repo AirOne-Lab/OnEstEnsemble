@@ -32,6 +32,11 @@ Il ne réimporte jamais deux fois le même fichier. Éditez ensuite
 `data/photos.json` à la main pour compléter titre, description, lieu, date et
 tags.
 
+Pour classer directement les photos par chapitre à l'import, organisez le
+dossier source en sous-dossiers (un par chapitre, ex. `Aqua/`, `Terra/`…) :
+les photos placées à la racine du dossier source n'ont pas de chapitre, celles
+dans un sous-dossier récupèrent son nom comme `chapter`.
+
 Le script utilise `sips`, disponible uniquement sur macOS.
 
 Pour supprimer une photo :
@@ -61,6 +66,8 @@ et les colonnes à compléter). Ouvrez-le dans Excel / Numbers / Google Sheets,
 remplissez :
 - `description`, `location`, `shot_date` (texte libre, ex. `2025-09-12`)
 - `tags` : plusieurs tags séparés par `;` (ex. `faune;coucher de soleil`)
+- `chapter` : un des chapitres (`Aqua`, `Terra`, `Ignis`, `Aer`, `Fera`, `Homo`),
+  ou vide pour laisser la photo dans "Autres"
 - `edition_size` : laissez vide pour ne pas y toucher, sinon `1` ou `3`
   (à utiliser uniquement lors de cette saisie initiale — voir plus bas,
   ça réinitialise aussi `remaining_large`)
@@ -72,9 +79,19 @@ node scripts/import-csv.mjs data/photos-import.csv
 ```
 
 Chaque ligne est associée à la photo correspondante via sa référence
-(colonne `reference`) et met à jour titre/description/lieu/date/tags dans
-`data/photos.json`. Vous pouvez relancer l'export/import autant de fois que
-nécessaire.
+(colonne `reference`) et met à jour titre/description/lieu/date/tags/chapitre
+dans `data/photos.json`. Vous pouvez relancer l'export/import autant de fois
+que nécessaire.
+
+## Chapitres
+
+La galerie regroupe les photos par chapitre (`Aqua`, `Terra`, `Ignis`, `Aer`,
+`Fera`, `Homo`, dans cet ordre fixe), avec un titre par section, un espacement
+généreux entre chapitres, et une navigation rapide en haut de page pour sauter
+directement à une section. Les photos sans chapitre assigné (ou avec une
+valeur non reconnue) sont regroupées dans une section "Autres" à la fin.
+L'assignation se fait via la colonne `chapter` du CSV (voir ci-dessus) ou
+directement dans `data/photos.json`.
 
 ## Gestion du stock
 

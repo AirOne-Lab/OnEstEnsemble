@@ -6,13 +6,15 @@ import { parseCsv } from "./csv.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PHOTOS_JSON = path.join(ROOT, "data", "photos.json");
+const CHAPTERS = ["Aqua", "Terra", "Ignis", "Aer", "Fera", "Homo", "Reserve"];
 
 const csvPath = process.argv[2];
 if (!csvPath) {
   console.log(`Usage : node scripts/import-csv.mjs <fichier.csv>
 
-Colonnes attendues : reference,title,description,location,shot_date,tags,edition_size
+Colonnes attendues : reference,title,description,location,shot_date,tags,chapter,edition_size
 - tags : plusieurs tags séparés par ";"
+- chapter : un des chapitres (${CHAPTERS.join(", ")}), ou vide
 - edition_size : laisser vide pour ne pas toucher au stock ; sinon 1 ou 3
   (met aussi à jour remaining_large en conséquence — à utiliser uniquement
   pour la saisie initiale, pas pour une vente).`);
@@ -38,6 +40,12 @@ for (const row of rows) {
   photo.location = row.location || "";
   photo.shot_date = row.shot_date || "";
   photo.tags = row.tags ? row.tags.split(";").map((t) => t.trim()).filter(Boolean) : [];
+
+  if (row.chapter && !CHAPTERS.includes(row.chapter)) {
+    console.log(`chapter inconnu "${row.chapter}" pour ${row.reference} (attendu : ${CHAPTERS.join(", ")}), ignoré.`);
+  } else {
+    photo.chapter = row.chapter || "";
+  }
 
   if (row.edition_size) {
     const size = Number(row.edition_size);

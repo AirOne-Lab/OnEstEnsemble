@@ -41,12 +41,33 @@ function titleFromFilename(filename) {
   return base.replace(/[_-]+/g, " ").trim();
 }
 
+function collectImages(sourceDir) {
+  // Fichiers à la racine (pas de chapitre) + un niveau de sous-dossiers (chapitre = nom du dossier).
+  const entries = fs.readdirSync(sourceDir, { withFileTypes: true });
+  const found = [];
+
+  for (const entry of entries) {
+    if (entry.isFile() && IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+      found.push({ file: entry.name, dir: sourceDir, chapter: "" });
+    } else if (entry.isDirectory()) {
+      const subDir = path.join(sourceDir, entry.name);
+      for (const sub of fs.readdirSync(subDir, { withFileTypes: true })) {
+        if (sub.isFile() && IMAGE_EXTENSIONS.has(path.extname(sub.name).toLowerCase())) {
+          found.push({ file: sub.name, dir: subDir, chapter: entry.name });
+        }
+      }
+    }
+  }
+
+  return found;
+}
+
 function importFolder(sourceDir) {
   const photos = loadPhotos();
   const alreadyImported = new Set(photos.map((p) => p.source_filename).filter(Boolean));
 
-  const files = fs.readdirSync(sourceDir).filter((f) => IMAGE_EXTENSIONS.has(path.extname(f).toLowerCase()));
-  if (files.length === 0) {
+  const images = collectImages(sourceDir);
+  if (images.length === 0) {
     console.log("Aucune image trouvée dans", sourceDir);
     return;
   }
@@ -54,14 +75,14 @@ function importFolder(sourceDir) {
   fs.mkdirSync(PHOTOS_DIR, { recursive: true });
 
   let imported = 0;
-  for (const file of files) {
+  for (const { file, dir, chapter } of images) {
     if (alreadyImported.has(file)) continue;
 
     const reference = nextReference(photos);
     const ext = path.extname(file).toLowerCase();
     const destName = `${reference}${ext}`;
     const destPath = path.join(PHOTOS_DIR, destName);
-    fs.copyFileSync(path.join(sourceDir, file), destPath);
+    fs.copyFileSync(path.join(dir, file), destPath);
     shrinkForWeb(destPath, ext);
 
     photos.push({
@@ -71,6 +92,7 @@ function importFolder(sourceDir) {
       location: "",
       shot_date: "",
       tags: [],
+      chapter,
       image: `photos/${destName}`,
       edition_size: 1,
       remaining_large: 1,
@@ -78,7 +100,7 @@ function importFolder(sourceDir) {
       source_filename: file,
     });
 
-    console.log(`Importé : ${file} → ${reference} (${destName})`);
+    console.log(`Importé : ${file} → ${reference} (${destName})${chapter ? ` [${chapter}]` : ""}`);
     imported += 1;
   }
 
