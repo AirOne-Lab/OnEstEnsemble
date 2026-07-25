@@ -562,6 +562,10 @@ body {
   font-weight: 700;
 }
 
+.sizes-table th.col-donation {
+  color: #1b4b5a;
+}
+
 .sizes-table td {
   padding: 0.35rem 0.5rem 0.35rem 0;
   border-bottom: 1px solid var(--border);
@@ -575,7 +579,7 @@ body {
 
 .sizes-table td.col-donation {
   font-weight: 400;
-  color: var(--muted);
+  color: #1b4b5a;
 }
 
 .sizes-table td.col-fee {
