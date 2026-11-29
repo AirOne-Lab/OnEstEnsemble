@@ -68,66 +68,64 @@ body {
   text-underline-offset: 2px;
 }
 
-.filters {
+/* Barre de la galerie : chapitres à gauche, « Lieu » à droite sur la même ligne. */
+.gallery-bar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.9rem 1.25rem;
   padding: 1.75rem 0 2.5rem;
 }
 
-/* Menu « Lieu » : un bouton, puis une liste groupée par continent. */
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+/* Menu « Lieu » : même typographie que les chapitres. Reste à droite, même passé à la ligne. */
 .place-filter {
   position: relative;
-  max-width: 100%;
+  margin-left: auto;
 }
 
-.place-button {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: min(18rem, calc(100vw - 2.2rem));
-  max-width: 100%;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.place-button:hover,
-.place-button[aria-expanded="true"],
-.place-button.is-filtered {
-  border-color: var(--text);
-}
-
-.place-button-label {
-  font-size: 0.7rem;
+.chapter-nav a,
+.place-button,
+.place-option {
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted);
 }
 
-.place-button-value {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-align: left;
+.place-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0 0.15rem;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.place-button:hover,
+.place-button[aria-expanded="true"],
+.place-button.is-filtered {
+  color: var(--text);
+  border-bottom-color: var(--text);
 }
 
 /* Chevron : deux bords d'un carré pivoté, il se retourne à l'ouverture. */
 .place-button::after {
   content: "";
-  flex-shrink: 0;
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.35rem;
+  height: 0.35rem;
   border: solid currentColor;
   border-width: 0 1px 1px 0;
   transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s ease;
 }
 
 .place-button[aria-expanded="true"]::after {
@@ -136,101 +134,41 @@ body {
 
 .place-list {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
+  top: calc(100% + 0.6rem);
+  right: 0;
   z-index: 20;
-  width: min(26rem, calc(100vw - 2.2rem));
-  max-height: min(28rem, 60vh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 0 0.4rem;
+  width: max-content;
+  padding: 0.4rem 0;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
-  scrollbar-width: thin;
-}
-
-.place-list > .place-option {
-  margin-top: 0.4rem;
-}
-
-.place-group {
-  border-top: 1px solid var(--border);
-  margin-top: 0.4rem;
-}
-
-/* Le continent reste visible en haut de la liste pendant le défilement. */
-.place-group-title {
-  position: sticky;
-  top: 0;
-  padding: 0.8rem 1rem 0.35rem;
-  background: var(--surface);
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  color: var(--text);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 }
 
 .place-option {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  display: block;
   width: 100%;
-  padding: 0.55rem 1rem 0.55rem 2rem;
+  padding: 0.65rem 1.25rem;
   border: none;
   background: none;
-  color: var(--text);
   font-family: inherit;
-  font-size: 0.88rem;
-  line-height: 1.35;
-  text-align: left;
+  text-align: right;
   cursor: pointer;
-  scroll-margin-top: 2.5rem; /* au clavier, l'option ne se cache pas sous le titre du continent */
 }
 
 .place-option:hover,
 .place-option:focus-visible {
   background: var(--highlight);
+  color: var(--text);
   outline: none;
 }
 
-.place-option-country {
-  flex-shrink: 0;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
 .place-option[aria-selected="true"] {
+  color: var(--text);
   font-weight: 600;
 }
 
-/* Coche du choix en cours */
-.place-option[aria-selected="true"]::before {
-  content: "";
-  position: absolute;
-  left: 0.9rem;
-  top: calc(0.55rem + 0.15em);
-  width: 0.3rem;
-  height: 0.6rem;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-}
-
-.chapter-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  padding: 0 0 2.5rem;
-}
-
 .chapter-nav a {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   padding-bottom: 0.15rem;
@@ -308,14 +246,9 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.5s ease;
-  animation: photo-fade-in 0.6s ease both;
 }
 
-.thumb:hover img {
-  transform: scale(1.02);
-}
-
+/* Aucune animation sur les vignettes (elles faisaient ramer la galerie) : le titre apparaît d'un coup au survol. */
 .thumb-overlay {
   position: absolute;
   left: 0;
@@ -328,8 +261,6 @@ body {
   color: #fff;
   text-align: left;
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .thumb-name {
@@ -351,12 +282,6 @@ body {
 .thumb:hover .thumb-overlay,
 .thumb:focus-visible .thumb-overlay {
   opacity: 1;
-  transform: translateY(0);
-}
-
-@keyframes photo-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 .empty-state {
@@ -1249,7 +1174,6 @@ body {
 @media (hover: none), (max-width: 767px) {
   .thumb-overlay {
     opacity: 1;
-    transform: none;
     padding: 0.6rem 0.7rem;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
   }

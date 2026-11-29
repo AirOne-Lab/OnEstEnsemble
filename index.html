@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4335fc28">
+  <link rel="stylesheet" href="css/style.css?v=f0dff59d">
 </head>
 <body>
   <div class="page">
@@ -20,17 +20,15 @@
       </div>
     </header>
 
-    <section class="filters">
+    <div class="gallery-bar">
+      <nav id="chapter-nav" class="chapter-nav" aria-label="Chapitres"></nav>
       <div class="place-filter">
         <button type="button" id="filter-location" class="place-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="place-list">
-          <span class="place-button-label">Lieu</span>
-          <span id="place-value" class="place-button-value">Tous les lieux</span>
+          <span id="place-value">Lieu</span>
         </button>
         <div id="place-list" class="place-list" role="listbox" aria-label="Lieu" hidden></div>
       </div>
-    </section>
-
-    <nav id="chapter-nav" class="chapter-nav" aria-label="Chapitres"></nav>
+    </div>
 
     <main id="grid-container" aria-live="polite"></main>
     <p id="empty-state" class="empty-state" hidden>Aucune photo pour l'instant.</p>
@@ -162,6 +160,6 @@
 
   <script src="js/config.js?v=1a1adbe6"></script>
   <script src="js/reservation-logic.js?v=60452dc8"></script>
-  <script src="js/app.js?v=5a95f1e4"></script>
+  <script src="js/app.js?v=58d6ada7"></script>
 </body>
 </html>

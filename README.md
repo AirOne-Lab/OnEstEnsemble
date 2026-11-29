@@ -116,10 +116,10 @@ dans le dépôt.
 
 ## Menu « Lieu »
 
-Le menu regroupe les lieux par continent d'après le **pays, écrit en dernier**
+Le menu filtre la galerie par continent, d'après le **pays, écrit en dernier**
 dans `location` (ex. `Fitz Roy, Argentine`) ; sur les vignettes, ce pays occupe
 seul la dernière ligne. Un pays nouveau s'ajoute à la liste `CONTINENTS` de
-`js/app.js`, sinon son lieu apparaît sous « Autres lieux ». Les `tags` restent
+`js/app.js`, sinon ses photos se rangent sous « Autres lieux ». Les `tags` restent
 dans les données mais ne sont plus affichés sur le site.
 
 ## Gestion du stock

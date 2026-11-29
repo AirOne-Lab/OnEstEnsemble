@@ -79,7 +79,7 @@ const CONTINENTS = [
   ["Asie", ["Cambodge", "Chine", "Corée du Sud", "Inde", "Indonésie", "Japon", "Kazakhstan", "Kirghizistan", "Laos", "Mongolie", "Népal", "Ouzbékistan", "Tadjikistan", "Thaïlande", "Turquie", "Vietnam"]],
   ["Amérique centrale", ["Belize", "Costa Rica", "Guatemala", "Honduras", "Nicaragua", "Panama", "Salvador"]],
   ["Amérique du Sud", ["Argentine", "Bolivie", "Brésil", "Chili", "Colombie", "Équateur", "Guyane", "Paraguay", "Pérou", "Suriname", "Uruguay", "Venezuela"]],
-  ["Amérique du Nord", ["Canada", "États-Unis", "Mexique"]],
+  ["Amérique du Nord", ["Canada", "États-Unis", "Mexique", "USA"]],
   ["Europe", ["Albanie", "Allemagne", "Autriche", "Belgique", "Bosnie-Herzégovine", "Bulgarie", "Croatie", "Danemark", "Espagne", "France", "Grèce", "Hongrie", "Irlande", "Islande", "Italie", "Kosovo", "Macédoine du Nord", "Monténégro", "Norvège", "Pays-Bas", "Pologne", "Portugal", "Roumanie", "Royaume-Uni", "Serbie", "Slovénie", "Suède", "Suisse"]],
 ];
 const OTHER_PLACES = "Autres lieux";
@@ -99,7 +99,7 @@ function continentOf(country) {
 
 let allPhotos = [];
 let sizes = [];
-let selectedLocation = "";
+let selectedContinent = "";
 let visiblePhotos = [];
 let currentIndex = -1;
 
@@ -136,33 +136,22 @@ async function loadData() {
   sizes = await sizesRes.json();
 }
 
-function placeOptionHtml(value, name, country = "") {
-  return `
-    <button type="button" class="place-option" role="option" tabindex="-1" data-value="${escapeHtml(value)}" aria-selected="${value === selectedLocation}">
-      <span class="place-option-name">${escapeHtml(name)}</span>
-      ${country ? `<span class="place-option-country">${escapeHtml(country)}</span>` : ""}
-    </button>
-  `;
+// Continent d'une photo, ou "" si son lieu n'est pas renseigné.
+function photoContinent(photo) {
+  const { country } = splitLocation(photo.location);
+  return country ? continentOf(country) : "";
+}
+
+function placeOptionHtml(value, name) {
+  return `<button type="button" class="place-option" role="option" tabindex="-1" data-value="${escapeHtml(value)}" aria-selected="${value === selectedContinent}">${escapeHtml(name)}</button>`;
 }
 
 function populateFilters() {
-  const locations = [...new Set(allPhotos.map((photo) => photo.location).filter(Boolean))]
-    .map((value) => ({ value, ...splitLocation(value) }))
-    .sort((a, b) => a.country.localeCompare(b.country, "fr") || a.place.localeCompare(b.place, "fr"));
-
-  let html = placeOptionHtml("", "Tous les lieux");
-  for (const continent of [...CONTINENTS.map(([name]) => name), OTHER_PLACES]) {
-    const group = locations.filter((location) => continentOf(location.country) === continent);
-    if (!group.length) continue; // un continent sans photo n'est pas affiché
-    const id = `place-group-${slugify(continent)}`;
-    html += `<div class="place-group" role="group" aria-labelledby="${id}"><div class="place-group-title" id="${id}">${escapeHtml(continent)}</div>`;
-    // Lieu réduit au seul pays : le pays sert de nom.
-    html += group.map(({ value, place, country }) => (place
-      ? placeOptionHtml(value, place.split(",")[0], country)
-      : placeOptionHtml(value, country))).join("");
-    html += "</div>";
-  }
-  placeList.innerHTML = html;
+  const present = new Set(allPhotos.map(photoContinent));
+  const continents = [...CONTINENTS.map(([name]) => name), OTHER_PLACES]
+    .filter((continent) => present.has(continent)); // un continent sans photo n'est pas affiché
+  placeList.innerHTML = placeOptionHtml("", "Tous les lieux")
+    + continents.map((continent) => placeOptionHtml(continent, continent)).join("");
 }
 
 const placeOptions = () => [...placeList.querySelectorAll(".place-option")];
@@ -170,11 +159,8 @@ const placeOptions = () => [...placeList.querySelectorAll(".place-option")];
 function openPlaceList() {
   placeList.hidden = false;
   filterLocation.setAttribute("aria-expanded", "true");
-  const current = placeOptions().find((option) => option.dataset.value === selectedLocation) || placeOptions()[0];
-  if (!current) return;
-  // Le choix en cours est amené au milieu de la liste, sans faire défiler la page.
-  placeList.scrollTop = current.offsetTop - (placeList.clientHeight - current.offsetHeight) / 2;
-  current.focus({ preventScroll: true });
+  const current = placeOptions().find((option) => option.dataset.value === selectedContinent) || placeOptions()[0];
+  if (current) current.focus({ preventScroll: true });
 }
 
 function closePlaceList({ restoreFocus = false } = {}) {
@@ -185,12 +171,10 @@ function closePlaceList({ restoreFocus = false } = {}) {
 }
 
 function selectPlace(option) {
-  selectedLocation = option.dataset.value;
+  selectedContinent = option.dataset.value;
   placeOptions().forEach((o) => o.setAttribute("aria-selected", String(o === option)));
-  placeValue.textContent = selectedLocation
-    ? option.querySelector(".place-option-name").textContent
-    : "Tous les lieux";
-  filterLocation.classList.toggle("is-filtered", Boolean(selectedLocation));
+  placeValue.textContent = selectedContinent ? `Lieu : ${selectedContinent}` : "Lieu";
+  filterLocation.classList.toggle("is-filtered", Boolean(selectedContinent));
   closePlaceList({ restoreFocus: true });
   applyFilters();
 }
@@ -226,7 +210,7 @@ function onPlaceKeydown(event) {
 }
 
 function applyFilters() {
-  visiblePhotos = allPhotos.filter((photo) => !selectedLocation || photo.location === selectedLocation);
+  visiblePhotos = allPhotos.filter((photo) => !selectedContinent || photoContinent(photo) === selectedContinent);
   visiblePhotos.sort((a, b) => chapterOrder(a) - chapterOrder(b));
   renderGrid();
 }
