@@ -51,40 +51,35 @@ Pour lister les photos existantes et leur stock restant :
 node scripts/import-photos.mjs --list
 ```
 
-## Compléter les métadonnées via un CSV
-
-Une fois les photos importées (titres placeholder, reste vide), le plus
-simple pour saisir description/lieu/date/tags en une fois est de passer par
-un tableur :
+## Compléter les titres et descriptions dans un tableur
 
 ```bash
 node scripts/export-csv.mjs
 ```
 
-Génère `data/photos-import.csv` avec une ligne par photo (référence, titre,
-et les colonnes à compléter). Ouvrez-le dans Excel / Numbers / Google Sheets,
-remplissez :
-- `description`, `location`, `shot_date` (texte libre, ex. `2025-09-12`)
-- `tags` : plusieurs tags séparés par `;` (ex. `faune;coucher de soleil`)
-- `chapter` : un des chapitres (`Aqua`, `Terra`, `Ignis`, `Aer`, `Fera`, `Homo`, `Reserve`),
-  ou vide pour laisser la photo dans "Autres"
-- `featured` : `oui` pour mettre la photo en avant dans la section "Selection"
-  en tête de galerie, en plus de son chapitre (elle reste aussi visible dans
-  son chapitre normal) ; vide sinon
-- `edition_size` : laissez vide pour ne pas y toucher, sinon `1` ou `3`
-  (à utiliser uniquement lors de cette saisie initiale — voir plus bas,
-  ça réinitialise aussi `remaining_large`)
+Crée `data/photos-import.csv` avec **une ligne par photo affichée sur le site**
+(les chapitres masqués, comme « Reserve », n'y figurent pas), dans l'ordre du site.
+Ouvrez-le dans Excel, Numbers ou Google Sheets. Colonnes :
 
-Puis réimportez :
+- `reference`, `fichier`, `chapitre` : pour vous repérer, ne pas modifier ;
+- `title` : le nom de la photo (aujourd'hui, le nom du fichier) ; une cellule vide laisse le titre actuel ;
+- `description` : le petit texte affiché sous la photo ;
+- `location`, `shot_date` (texte libre, ex. `2025-09-12`) ;
+- `tags` : séparés par une virgule.
+
+Enregistrez en **CSV** (UTF-8), puis réimportez :
 
 ```bash
 node scripts/import-csv.mjs data/photos-import.csv
 ```
 
-Chaque ligne est associée à la photo correspondante via sa référence
-(colonne `reference`) et met à jour titre/description/lieu/date/tags/chapitre
-dans `data/photos.json`. Vous pouvez relancer l'export/import autant de fois
-que nécessaire.
+Seules les colonnes présentes dans le fichier sont appliquées : le chapitre, la
+mise en avant et le stock ne sont jamais touchés. Vous pouvez relancer l'export
+et l'import autant de fois que nécessaire. Le fichier est ignoré par git.
+
+Pour l'ancien export complet (toutes les photos, avec `chapter`, `featured` et
+`edition_size`, à utiliser seulement pour la saisie initiale) :
+`node scripts/export-csv.mjs --complet`.
 
 ## Chapitres
 
@@ -110,6 +105,14 @@ l'emplacement actuel des fichiers :
 ```bash
 node scripts/sync-chapters.mjs
 ```
+
+La section « Selection » se masque avec `SHOW_SELECTION: false` dans `js/config.js`
+(`true` pour la réafficher) ; les photos restent dans leur chapitre.
+
+Pour **masquer un chapitre** du site sans toucher aux données, ajoutez son nom à
+`HIDDEN_CHAPTERS` dans `js/config.js` (par défaut `["Reserve"]`) ; retirez-le pour
+le réafficher. Masquer n'est pas protéger : les fichiers image restent publics
+dans le dépôt.
 
 ## Gestion du stock
 
@@ -137,11 +140,82 @@ Les deux champs cachés reçoivent automatiquement la référence et le titre de
 la photo consultée (passés en paramètre d'URL par le site) et apparaissent
 dans chaque réponse reçue sur Tally.
 
+## Réservation sans paiement (module facultatif)
+
+Le visiteur choisit un format, remplit un formulaire intégré au site et le
+tirage est mis de côté **7 jours**, automatiquement. Aucun paiement en ligne :
+le règlement se fait par virement, vous écrivez vous-même avec les
+coordonnées bancaires (elles ne figurent jamais sur le site ni dans les
+emails automatiques).
+
+Fonctionnement :
+
+- une fonction Scaleway (France, `reservation/`) garde les réservations dans
+  un fichier JSON d'un bucket **privé** et envoie deux emails (visiteur et
+  vous) par SMTP Infomaniak ;
+- le site lit les disponibilités dans cette fonction : stock de
+  `data/photos.json` moins les réservations confirmées et les mises de côté
+  encore actives ; si la fonction ne répond pas, le site affiche les valeurs
+  de `photos.json` ;
+- tant que `RESERVATION_API_URL` est vide dans `js/config.js`, le site garde
+  le formulaire Tally ci-dessus. **Retour arrière** : vider cette valeur
+  rétablit Tally immédiatement.
+
+**Règle de stock : une vente conclue par le module ne se retire pas de
+`photos.json`.** Le module compte lui-même les réservations confirmées. Seules
+les ventes faites hors module (voir « Gestion du stock ») se retirent à la main.
+
+Gérer les réservations (le fichier `.env`, ignoré par git, contient
+`RESERVATION_API_URL` et `RESERVATION_ADMIN_TOKEN`) :
+
+```bash
+node scripts/reservations.mjs liste
+node scripts/reservations.mjs confirmer R-0007 --numero 2
+node scripts/reservations.mjs liberer R-0007
+```
+
+`confirmer` à la réception du virement (le numéro d'exemplaire est facultatif) ;
+`liberer` pour remettre l'exemplaire à disposition avant les 7 jours. Sans
+action, une mise de côté expire seule et l'exemplaire redevient disponible.
+
+Essayer en local, sans rien envoyer ni stocker de réel :
+
+```bash
+python3 -m http.server 8752
+ORIGINE_AUTORISEE=http://localhost:8752 python3 reservation/serveur_local.py
+```
+
+puis renseigner temporairement `RESERVATION_API_URL: "http://127.0.0.1:8760"`
+dans `js/config.js` (sans le commiter).
+
+Mise en ligne de la fonction : `reservation/MISE-EN-LIGNE.md`. Tests :
+
+```bash
+python3 -m unittest discover -s reservation/tests -t reservation
+node --test "tests/js/*.test.js" "tests/scripts/*.test.mjs"
+```
+
+Budget : 0 €. Une **alerte de facturation à 1 €** doit être active dans la
+console Scaleway. Aucun secret (jetons, mots de passe, clés) ni adresse
+personnelle ne va dans le dépôt : tout passe par les variables
+d'environnement de la fonction et par `.env`.
+
 ## Personnalisation
 
-- `js/config.js` : nom de l'association bénéficiaire, identifiant du formulaire Tally.
+- `js/config.js` : associations proposées pour le don (`ASSOCIATIONS`), sections masquées, identifiant du formulaire Tally, adresse de la fonction de réservation (`RESERVATION_API_URL`) et adresse de secours (`CONTACT_EMAIL`, publique si renseignée).
 - `data/sizes.json` : tarifs des formats (communs à toutes les photos).
 - `css/style.css` : couleurs, typographie.
+
+## Versions des fichiers (cache du navigateur)
+
+`index.html` référence les fichiers du site avec un numéro de version (`js/app.js?v=53365551`) : sans cela,
+un navigateur peut garder un ancien `app.js` avec un nouvel `index.html` et le site s'affiche de travers
+(par exemple un texte coupé sans bouton « Lire la suite »). **Après toute modification de `css/` ou `js/`,
+et avant de commiter :**
+
+```bash
+node scripts/stamp-assets.mjs
+```
 
 ## Déploiement
 

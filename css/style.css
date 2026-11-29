@@ -1,9 +1,12 @@
 :root {
+  --volet-duree: 0.38s;
+  --volet-courbe: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --lignes-replie: 3;
   --bg: #fafaf8;
   --text: #1a1a1a;
   --muted: #6b6b6b;
   --border: #e2e2e0;
-  --overlay-bg: rgba(10, 10, 10, 0.97);
+  --overlay-bg: #0a0a0a;
   --radius: 2px;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -72,11 +75,17 @@ body {
 }
 
 .filters label {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
   font-size: 0.85rem;
   color: var(--muted);
 }
 
 .filters select {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
   margin-left: 0.5rem;
   padding: 0.55rem 0.9rem;
   border: 1px solid var(--border);
@@ -162,6 +171,7 @@ body {
   position: relative;
   border: none;
   padding: 0;
+  font: inherit; /* un bouton n'hérite pas de la police : sans cela les titres s'affichent en Arial */
   cursor: pointer;
   background: #eee;
   aspect-ratio: 4 / 5;
@@ -198,17 +208,10 @@ body {
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
-.thumb-ref {
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.75;
-  margin-bottom: 0.2rem;
-}
-
 .thumb-name {
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .thumb-location {
@@ -293,26 +296,52 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 0 0.5rem;
+  padding: 0.5rem 0.5rem 1.75rem; /* la photo respire au-dessus du cartouche */
 }
 
 .overlay-image-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 100%;
   width: 100%;
+  min-height: 0;
 }
 
 #overlay-image {
   max-width: 100%;
-  max-height: 75vh;
+  max-height: 100%; /* limitée à l'espace réservé à la photo : jamais coupée par le cartouche */
   object-fit: contain;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.3s ease-in-out;
 }
 
-#overlay-image.is-changing {
+/* Fondu enchaîné : la nouvelle photo apparaît pendant que l'ancienne (une copie « fantôme ») disparaît. */
+#overlay-image.is-entering {
   opacity: 0;
+  transition: none;
+}
+
+.overlay-ghost {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.overlay-ghost.is-leaving {
+  opacity: 0;
+}
+
+/* Le texte du cartouche passe au noir puis réapparaît (voir showNext). */
+.overlay-cartouche > *:not(.cartouche-handle) {
+  transition: opacity 0.32s ease-out 0.08s; /* réapparaît légèrement après la photo */
+}
+
+.overlay-cartouche.is-changing > *:not(.cartouche-handle) {
+  opacity: 0; /* le texte passe au noir */
+  transition: opacity 0.18s ease-in;
 }
 
 .overlay-arrow {
@@ -343,25 +372,43 @@ body {
   right: 0.5rem;
 }
 
-.overlay-inset {
-  max-width: 56rem;
-  width: 100%;
-  margin: 0 auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
 .overlay-footer {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding-top: 1rem;
-  padding-bottom: 1.25rem;
+  gap: 1rem;
+}
+
+/* Cartouche : bandeau sur toute la largeur, texte aligné à gauche avec une marge élégante. */
+/* Emplacement du cartouche : garde sa place quand le volet se déplie par-dessus la photo. */
+.overlay-cartouche-slot {
+  --cartouche-hauteur: 10.75rem; /* hauteur FIXE : le titre reste au même endroit d'une photo à l'autre */
+  height: min(var(--cartouche-hauteur), 45vh); /* jamais plus de 45 % de l'écran (téléphone en paysage) */
+  transition: height 0.35s ease;
+  position: relative;
+  z-index: 6; /* au-dessus des flèches (z-index 5) : le volet ne les laisse plus se superposer au texte */
+  flex-shrink: 0;
+}
+
+.overlay-cartouche {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  transition: height var(--volet-duree) var(--volet-courbe), box-shadow var(--volet-duree) var(--volet-courbe), padding 0.3s ease;
+  overflow-y: auto; /* sécurité : si un texte dépasse, il défile au lieu d'être coupé */
+  scrollbar-gutter: stable; /* la barre de défilement ne décale jamais le texte */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0); /* même forme que l'état déplié, transparente : l'ombre se fond au lieu d'apparaître d'un coup */
+  align-items: flex-start; /* titre et tirages ancrés en haut : position identique pour toutes les photos */
+  width: 100%;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem) 0.8rem;
+  background: #141414; /* même gris plein dans tous les états (normal, volet, réduit) */
 }
 
 .overlay-footer-left {
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 #overlay-title {
@@ -394,28 +441,72 @@ body {
   color: rgba(255, 255, 255, 0.75);
 }
 
+/* Le texte est IDENTIQUE replié ou déplié (taille, interligne, couleur, largeur) : seul le nombre de lignes visibles change. */
 #overlay-description {
   margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.75);
-  max-width: 34rem;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 72rem; /* le texte occupe toute la largeur disponible du bandeau, plafonné sur très grand écran */
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+/* Description longue : 5 lignes puis « Lire la suite » ; dépliée, elle défile dans un bloc de hauteur limitée
+   pour ne jamais écraser la photo. */
+/* Replié : N lignes (--lignes-replie). Coupure par hauteur : elle s'anime en douceur avec le volet. */
+#overlay-description.is-collapsed {
+  max-height: calc(var(--lignes-replie) * 1.55em);
+  overflow: hidden;
+}
+
+#overlay-description.is-animating {
+  overflow: hidden;
+  transition: max-height var(--volet-duree) var(--volet-courbe);
+}
+
+
+
+/* Volet déplié : il passe PAR-DESSUS la photo, qui garde sa taille. */
+.overlay-cartouche.is-expanded {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 62vh;
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0.55);
+}
+
+.overlay-cartouche.is-expanded.is-closing {
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0);
+}
+
+/* Volet déplié : aucun plafond sur le texte, sinon les longs récits sont coupés sur téléphone (le volet défile). */
+.overlay-cartouche.is-expanded .cartouche-more {
+  max-height: none;
+}
+
+.description-toggle {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .overlay-footer-right {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 0.9rem;
 }
 
 .overlay-availability {
   text-align: left;
-}
-
-@media (min-width: 768px) {
-  .overlay-availability {
-    text-align: right;
-  }
 }
 
 .availability-heading {
@@ -426,16 +517,33 @@ body {
   margin: 0 0 0.3rem;
 }
 
-.overlay-availability p:not(.availability-heading) {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #fff;
-  margin: 0;
+.availability-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
 }
 
-.overlay-availability p.is-sold-out {
+.availability-list li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.4);
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Puce : un tiret très fin */
+.availability-list li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  font-weight: 200;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.availability-list li.is-sold-out {
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .cta {
@@ -502,112 +610,42 @@ body {
 
 .modal-close {
   position: absolute;
-  top: 0.6rem;
-  right: 0.9rem;
+  top: 0.85rem;
+  right: 1rem;
+  width: 2.25rem;
+  height: 2.25rem;
   font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1;
   background: none;
   border: none;
+  color: var(--muted);
   cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+  color: var(--text);
 }
 
 .modal-content h3 {
   font-family: var(--font-serif);
   font-weight: 400;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  margin: 0 1.5rem 0.4rem 0;
 }
 
-.print-nature {
-  font-size: 0.85rem;
+.print-nature,
+.association-mention {
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--muted);
-  margin: 0 0 2rem;
-}
-
-.format-group {
-  margin-bottom: 2.5rem;
-  transition: opacity 0.2s ease;
-}
-
-.format-group.is-sold-out {
-  opacity: 0.45;
-}
-
-.format-group h4 {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text);
-  font-weight: 700;
-  margin: 0 0 0.3rem;
-}
-
-.sizes-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.sizes-table th {
-  text-align: left;
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--muted);
-  font-weight: 400;
-  padding: 0 0.5rem 0.35rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.sizes-table th.col-price {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.sizes-table th.col-donation {
-  color: #1b4b5a;
-}
-
-.sizes-table td {
-  padding: 0.35rem 0.5rem 0.35rem 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.8rem;
-}
-
-.sizes-table td.col-price {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.sizes-table td.col-donation {
-  font-weight: 400;
-  color: #1b4b5a;
-}
-
-.sizes-table td.col-fee {
-  color: #999;
-}
-
-.edition-mention {
-  font-size: 0.72rem;
-  color: var(--muted);
-  margin: 0 0 0.4rem;
-}
-
-.group-availability {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0.5rem 0 1.25rem;
-}
-
-.group-availability.is-sold-out {
-  font-weight: 400;
-  color: var(--muted);
+  margin: 0 0 0.2rem;
 }
 
 .association-mention {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin: 0 0 0.35rem;
+  margin-bottom: 1.25rem;
 }
 
 .association-mention a {
@@ -616,10 +654,306 @@ body {
   text-underline-offset: 2px;
 }
 
+.format-group {
+  margin-bottom: 1.1rem;
+  transition: opacity 0.2s ease;
+}
+
+.format-group.is-sold-out {
+  opacity: 0.45;
+}
+
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.format-group h4 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  font-weight: 600;
+  margin: 0;
+}
+
+.group-availability {
+  font-size: 0.85rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.group-availability.is-sold-out {
+  color: var(--muted);
+}
+
+.sizes-table {
+  width: 100%;
+  table-layout: fixed; /* colonnes alignées d'un tableau à l'autre */
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sizes-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 0 0.75rem 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.sizes-table th:nth-child(1),
+.sizes-table td:nth-child(1) { width: 25%; }
+.sizes-table th:nth-child(2),
+.sizes-table th:nth-child(3),
+.sizes-table td:nth-child(2),
+.sizes-table td:nth-child(3) { width: 24%; }
+
+.sizes-table td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.sizes-table td.col-price {
+  font-weight: 500;
+}
+
+.sizes-table td.col-fee {
+  color: var(--muted);
+}
+
+/* Formulaire de réservation : champs sobres, un simple trait dessous */
+
+.reservation-form {
+  --champ-bord: #c4c4c0;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.2'/%3E%3C/svg%3E");
+  border-top: 1px solid var(--border);
+  padding-top: 1.1rem;
+}
+
+.reservation-intro {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5rem;
+}
+
+.field {
+  display: block;
+  margin: 0 0 0.85rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.field-label small {
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 0.4rem;
+  opacity: 0.8;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  margin: 0.1rem 0 0;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--champ-bord);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem; /* 16 px : pas de zoom automatique sur iPhone */
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field select {
+  padding-right: 1.5rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.15rem center;
+  background-size: 0.7rem;
+  cursor: pointer;
+}
+
+.field textarea {
+  resize: none;
+  field-sizing: content; /* grandit avec le texte saisi */
+  min-height: 2.1rem;
+  max-height: 7rem;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--text);
+  box-shadow: 0 1px 0 var(--text);
+}
+
+.field-consent {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0 0 0.25rem;
+  cursor: pointer;
+}
+
+.field-consent input {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--text);
+}
+
+.field-piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.field-error,
+.form-error {
+  display: block;
+  font-size: 0.8rem;
+  color: #9b2c2c;
+  margin: 0.35rem 0 0;
+}
+
+.form-error {
+  margin-bottom: 1rem;
+}
+
+.form-error a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.resa-bouton {
+  display: block;
+  width: 100%;
+  margin-top: 0.9rem;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.resa-bouton:hover:not([disabled]) {
+  opacity: 0.85;
+}
+
+.resa-bouton[disabled] {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.reservation-resultat {
+  font-size: 1rem; /* sans-serif : le « 1 » du serif se confond avec un « l » dans la date */
+  line-height: 1.6;
+  margin: 0.5rem 0 1rem;
+}
+
+.reservation-resultat a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 #tally-iframe {
   width: 100%;
   height: 480px;
   border: none;
+}
+
+/* Écrans peu hauts : le formulaire tient encore sans défiler */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .print-nature {
+    display: none;
+  }
+
+  #request-modal .modal-content {
+    padding-top: 1.5rem;
+  }
+
+  .association-mention {
+    margin-bottom: 0.8rem;
+  }
+
+  .sizes-table td {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .format-group {
+    margin-bottom: 0.7rem;
+  }
+
+  .reservation-form {
+    padding-top: 0.8rem;
+  }
+
+  .reservation-intro {
+    margin-bottom: 0.7rem;
+  }
+
+  .field {
+    margin-bottom: 0.6rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content h3 {
+    font-size: 1.6rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -638,6 +972,17 @@ body {
   .modal-content {
     background: #1c1c1c;
     color: #f2f2f2;
+    color-scheme: dark; /* case à cocher, liste déroulante et barre de défilement natives en sombre */
+  }
+
+  .reservation-form {
+    --champ-bord: #555;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2f2f2' stroke-width='1.2'/%3E%3C/svg%3E");
+  }
+
+  .field-error,
+  .form-error {
+    color: #e08a8a;
   }
 }
 
@@ -680,25 +1025,260 @@ body {
   }
 
   .overlay-stage {
-    padding: 0 2rem;
+    padding: 0.75rem 2rem 2.25rem;
   }
 
-  .overlay-inset {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-
-  .overlay-footer {
+    .overlay-footer {
     flex-direction: row;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: 3rem;
   }
 
   .overlay-footer-right {
-    align-items: flex-end;
+    flex-shrink: 0;
   }
 
   #overlay-title {
-    font-size: 1.875rem;
+    font-size: 1.6rem;
+  }
+}
+
+
+/* ---------- Poignée : réduit le bandeau à une fine barre (titre + Commander) ---------- */
+.cartouche-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5rem;
+  height: 1.6rem;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.cartouche-handle::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 3px;
+  margin-left: -1.125rem;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.32);
+  transition: background 0.2s ease, transform 0.3s ease;
+}
+
+.cartouche-handle:hover::before,
+.cartouche-handle:focus-visible::before {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.cartouche-more,
+.overlay-availability {
+  overflow: hidden;
+  max-height: 40rem;
+  transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.35s ease;
+}
+
+.overlay-cartouche-slot.is-minimized {
+  --cartouche-hauteur: 4rem;
+}
+
+.overlay-cartouche.is-minimized {
+  padding-top: 1.1rem;
+  padding-bottom: 0.75rem;
+}
+
+.overlay-cartouche.is-minimized .cartouche-more,
+.overlay-cartouche.is-minimized .overlay-availability {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.overlay-cartouche.is-minimized #overlay-title {
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.overlay-cartouche.is-minimized .cartouche-handle::before {
+  transform: scaleX(1.35);
+}
+
+/* Réduit : titre à gauche, Commander à droite, sur une seule ligne (téléphone comme grand écran) */
+.overlay-cartouche.is-minimized {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.overlay-cartouche.is-minimized .overlay-footer-left {
+  flex: 1 1 auto;
+}
+
+.overlay-cartouche.is-minimized .overlay-footer-right {
+  width: auto;
+  flex-shrink: 0;
+  gap: 0;
+  align-items: center; /* Commander est centré sur la même ligne que le titre */
+}
+
+.overlay-cartouche.is-minimized #overlay-title {
+  line-height: 1.25;
+}
+
+/* ---------- Téléphone et tactile ---------- */
+/* Pas de survol au doigt : les titres des vignettes sont toujours affichés. */
+@media (hover: none), (max-width: 767px) {
+  .thumb-overlay {
+    opacity: 1;
+    transform: none;
+    padding: 0.6rem 0.7rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
+  }
+
+  .thumb-name {
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+
+  .thumb-location {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .overlay-cartouche-slot {
+    --cartouche-hauteur: 14rem;
+  }
+
+  .overlay-cartouche {
+    padding: 1.1rem 1.25rem 0.9rem;
+  }
+
+  /* Bandeau compact : date et lieu sur une ligne, description sur 2 lignes (« Lire la suite » pour le reste) */
+  .overlay-meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Colonne à la largeur du bandeau : un lieu long est abrégé (…) au lieu d'élargir tout le texte hors de l'écran */
+  .overlay-cartouche:not(.is-minimized) .overlay-footer-left {
+    width: 100%;
+  }
+
+  #overlay-description.is-collapsed {
+    --lignes-replie: 2;
+  }
+
+  .availability-list li {
+    line-height: 1.55;
+  }
+
+  #overlay-title {
+    font-size: 1.3rem;
+  }
+
+  .overlay-tags {
+    display: none;
+  }
+
+  .overlay-footer {
+    gap: 0.4rem;
+  }
+
+  /* Tirages à gauche, Commander à droite, sur une même ligne */
+  .overlay-footer-right {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .overlay-footer-right .cta {
+    flex-shrink: 0;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    width: auto;
+  }
+
+  /* Tirages et Commander collés en bas du bandeau, dans TOUS les états (même marges replié ou déplié :
+     rien ne bouge à l'ouverture ; toujours atteignables quand le texte défile) */
+  .overlay-cartouche {
+    padding-bottom: 0;
+  }
+
+  .overlay-footer-right {
+    position: sticky;
+    bottom: 0;
+    padding: 0.45rem 0 0.7rem;
+    background: #141414;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    padding: 0;
+    align-items: center;
+  }
+
+  .overlay-arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.4rem;
+  }
+}
+
+
+/* ---------- Grand écran : « Commander » en panneau à droite, photo entière à gauche ---------- */
+@media (min-width: 1024px) {
+  :root {
+    --panneau-commande: clamp(26rem, 34vw, 34rem);
+  }
+
+  .overlay {
+    transition: opacity 0.3s ease, padding-right var(--volet-duree) var(--volet-courbe);
+  }
+
+  /* La fiche photo se rétrécit à gauche du panneau : photo, bandeau et flèches se recentrent en douceur. */
+  .overlay.order-open {
+    padding-right: var(--panneau-commande);
+  }
+
+  #request-modal {
+    background: transparent;
+    pointer-events: none; /* pas de voile : la photo reste visible et nette */
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 0;
+    opacity: 1;
+    transition: none;
+  }
+
+  #request-modal .modal-content {
+    pointer-events: auto;
+    width: var(--panneau-commande);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    padding: 2rem 2.5rem 1.5rem;
+    transform: translateX(100%);
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
+    transition: transform var(--volet-duree) var(--volet-courbe);
+  }
+
+  #request-modal.is-open .modal-content {
+    transform: translateX(0);
   }
 }

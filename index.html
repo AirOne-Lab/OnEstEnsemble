@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3fed4994">
 </head>
 <body>
   <div class="page">
@@ -53,22 +53,30 @@
       <button class="overlay-arrow overlay-arrow-right" id="arrow-next" aria-label="Photo suivante">&#8250;</button>
     </div>
 
-    <div class="overlay-footer overlay-inset">
-      <div class="overlay-footer-left">
-        <h2 id="overlay-title"></h2>
-        <p id="overlay-meta" class="overlay-meta"></p>
-        <p id="overlay-tags" class="overlay-tags"></p>
-        <p id="overlay-description" class="overlay-description"></p>
-      </div>
-
-      <div class="overlay-footer-right">
-        <div id="overlay-availability" class="overlay-availability" hidden>
-          <p class="availability-heading">Tirages disponibles</p>
-          <p id="avail-large"></p>
-          <p id="avail-small"></p>
+    <div class="overlay-cartouche-slot" id="overlay-cartouche-slot">
+      <div class="overlay-footer overlay-cartouche">
+        <button id="cartouche-handle" class="cartouche-handle" type="button" aria-expanded="true" aria-label="Réduire le bandeau"></button>
+        <div class="overlay-footer-left">
+          <h2 id="overlay-title"></h2>
+          <div class="cartouche-more">
+            <p id="overlay-meta" class="overlay-meta"></p>
+            <p id="overlay-tags" class="overlay-tags"></p>
+            <p id="overlay-description" class="overlay-description is-collapsed"></p>
+            <button id="overlay-description-toggle" class="description-toggle" type="button" aria-expanded="false" aria-controls="overlay-description" hidden>Lire la suite</button>
+          </div>
         </div>
-        <button id="cta-interest" class="cta" hidden>Je suis intéressé·e par un tirage numéroté</button>
-        <span id="badge-sold-out" class="badge-sold-out" hidden>Épuisé</span>
+
+        <div class="overlay-footer-right">
+          <div id="overlay-availability" class="overlay-availability" hidden>
+            <p class="availability-heading">Tirages disponibles</p>
+            <ul class="availability-list">
+              <li id="avail-large"></li>
+              <li id="avail-small"></li>
+            </ul>
+          </div>
+          <button id="cta-interest" class="cta" hidden>Commander</button>
+          <span id="badge-sold-out" class="badge-sold-out" hidden>Épuisé</span>
+        </div>
       </div>
     </div>
   </div>
@@ -76,38 +84,88 @@
   <div id="request-modal" class="modal" hidden>
     <div class="modal-content">
       <button class="modal-close" id="modal-close" aria-label="Fermer">&times;</button>
-      <h3>Je suis intéressé·e par un tirage numéroté</h3>
+      <h3>Commander un tirage numéroté</h3>
+      <p class="print-nature">Tirage d'art Digigraphie®, papier fine art.</p>
       <p class="association-mention"></p>
-      <p class="print-nature">Tirage d'art pigmentaire, certifié Digigraphie®, sur papier fine art, garantissant une qualité et une stabilité des couleurs supérieures, pour une conservation optimale dans le temps.</p>
 
       <div class="format-group" id="format-group-large">
-        <h4>Grands formats</h4>
-        <p id="edition-mention-large" class="edition-mention"></p>
-        <p id="avail-large-modal" class="group-availability"></p>
+        <div class="group-head">
+          <h4>Grands formats</h4>
+          <p id="avail-large-modal" class="group-availability"></p>
+        </div>
         <table class="sizes-table">
           <thead>
-            <tr><th>Format</th><th class="col-price">Prix</th><th class="col-donation">Don</th><th>Frais techniques</th></tr>
+            <tr><th>Format</th><th class="col-price">Prix</th><th class="col-donation">Don</th><th class="col-fee">Frais</th></tr>
           </thead>
           <tbody id="sizes-table-large"></tbody>
         </table>
       </div>
 
       <div class="format-group" id="format-group-small">
-        <h4>Petit format</h4>
-        <p id="avail-small-modal" class="group-availability"></p>
+        <div class="group-head">
+          <h4>Petit format</h4>
+          <p id="avail-small-modal" class="group-availability"></p>
+        </div>
         <table class="sizes-table">
-          <thead>
-            <tr><th>Format</th><th class="col-price">Prix</th><th class="col-donation">Don</th><th>Frais techniques</th></tr>
-          </thead>
           <tbody id="sizes-table-small"></tbody>
         </table>
       </div>
+
+      <form id="reservation-form" class="reservation-form" novalidate hidden>
+        <p class="reservation-intro">Réservation sans paiement : exemplaire mis de côté 7&nbsp;jours, puis nous vous écrivons les coordonnées pour le virement.</p>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Format</span>
+            <select id="resa-format" name="format"></select>
+            <span class="field-error" data-erreur="format" hidden></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Don à</span>
+            <select id="resa-don" name="don"></select>
+            <span class="field-error" data-erreur="don" hidden></span>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Nom</span>
+            <input id="resa-nom" name="nom" type="text" autocomplete="name" maxlength="100" required>
+            <span class="field-error" data-erreur="nom" hidden></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Email</span>
+            <input id="resa-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <span class="field-error" data-erreur="email" hidden></span>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Téléphone <small>facultatif</small></span>
+            <input id="resa-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30">
+          </label>
+          <label class="field">
+            <span class="field-label">Message <small>facultatif</small></span>
+            <textarea id="resa-message" name="message" rows="1" maxlength="2000"></textarea>
+          </label>
+        </div>
+        <div class="field-piege" aria-hidden="true">
+          <label>Ne pas remplir <input id="resa-piege" name="piege" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <label class="field field-consent">
+          <input id="resa-consentement" name="consentement" type="checkbox">
+          <span>J'accepte que mes coordonnées servent uniquement à traiter cette réservation.</span>
+        </label>
+        <span class="field-error" data-erreur="consentement" hidden></span>
+        <p id="resa-erreur" class="form-error" role="alert" hidden></p>
+        <button id="resa-envoyer" class="resa-bouton" type="submit">Réserver</button>
+      </form>
+      <p id="reservation-resultat" class="reservation-resultat" role="status" hidden></p>
 
       <iframe id="tally-iframe" title="Formulaire de demande de tirage" src="" loading="lazy"></iframe>
     </div>
   </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=1a1adbe6"></script>
+  <script src="js/reservation-logic.js?v=60452dc8"></script>
+  <script src="js/app.js?v=c6ff6bd1"></script>
 </body>
 </html>

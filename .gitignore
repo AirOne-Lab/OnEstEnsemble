@@ -2,3 +2,8 @@
 .claude/
 _Galerie/
 data/photos-import.csv
+reservation/dist/
+reservation/package/
+.env
+__pycache__/
+*.pyc

@@ -1,4 +1,13 @@
+function detecterSeparateur(texte) {
+  const entete = texte.split(/\r?\n/, 1)[0];
+  const nombres = [";", "\t", ","].map((c) => [c, entete.split(c).length - 1]);
+  const [meilleur, compte] = nombres.reduce((a, b) => (b[1] > a[1] ? b : a));
+  return compte > 0 ? meilleur : ",";
+}
+
 export function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, "");
+  const separateur = detecterSeparateur(text);
   const rows = [];
   let row = [];
   let field = "";
@@ -23,7 +32,7 @@ export function parseCsv(text) {
 
     if (c === '"') {
       inQuotes = true;
-    } else if (c === ",") {
+    } else if (c === separateur) {
       row.push(field);
       field = "";
     } else if (c === "\n" || c === "\r") {
@@ -51,14 +60,14 @@ export function parseCsv(text) {
   });
 }
 
-export function toCsvField(value) {
+export function toCsvField(value, separateur = ",") {
   const str = String(value ?? "");
-  if (/[",\n]/.test(str)) {
+  if (/["\n\r]/.test(str) || str.includes(separateur) || str.includes(",")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
 }
 
-export function toCsvRow(fields) {
-  return fields.map(toCsvField).join(",");
+export function toCsvRow(fields, separateur = ",") {
+  return fields.map((f) => toCsvField(f, separateur)).join(separateur);
 }
