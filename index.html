@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3fed4994">
+  <link rel="stylesheet" href="css/style.css?v=4335fc28">
 </head>
 <body>
   <div class="page">
@@ -21,16 +21,13 @@
     </header>
 
     <section class="filters">
-      <label>Tag
-        <select id="filter-tag">
-          <option value="">Tous</option>
-        </select>
-      </label>
-      <label>Lieu
-        <select id="filter-location">
-          <option value="">Tous</option>
-        </select>
-      </label>
+      <div class="place-filter">
+        <button type="button" id="filter-location" class="place-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="place-list">
+          <span class="place-button-label">Lieu</span>
+          <span id="place-value" class="place-button-value">Tous les lieux</span>
+        </button>
+        <div id="place-list" class="place-list" role="listbox" aria-label="Lieu" hidden></div>
+      </div>
     </section>
 
     <nav id="chapter-nav" class="chapter-nav" aria-label="Chapitres"></nav>
@@ -60,7 +57,6 @@
           <h2 id="overlay-title"></h2>
           <div class="cartouche-more">
             <p id="overlay-meta" class="overlay-meta"></p>
-            <p id="overlay-tags" class="overlay-tags"></p>
             <p id="overlay-description" class="overlay-description is-collapsed"></p>
             <button id="overlay-description-toggle" class="description-toggle" type="button" aria-expanded="false" aria-controls="overlay-description" hidden>Lire la suite</button>
           </div>
@@ -166,6 +162,6 @@
 
   <script src="js/config.js?v=1a1adbe6"></script>
   <script src="js/reservation-logic.js?v=60452dc8"></script>
-  <script src="js/app.js?v=c6ff6bd1"></script>
+  <script src="js/app.js?v=5a95f1e4"></script>
 </body>
 </html>

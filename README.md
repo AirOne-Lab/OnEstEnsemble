@@ -114,6 +114,14 @@ Pour **masquer un chapitre** du site sans toucher aux données, ajoutez son nom 
 le réafficher. Masquer n'est pas protéger : les fichiers image restent publics
 dans le dépôt.
 
+## Menu « Lieu »
+
+Le menu regroupe les lieux par continent d'après le **pays, écrit en dernier**
+dans `location` (ex. `Fitz Roy, Argentine`) ; sur les vignettes, ce pays occupe
+seul la dernière ligne. Un pays nouveau s'ajoute à la liste `CONTINENTS` de
+`js/app.js`, sinon son lieu apparaît sous « Autres lieux ». Les `tags` restent
+dans les données mais ne sont plus affichés sur le site.
+
 ## Gestion du stock
 
 Après une vente hors ligne, éditez directement `data/photos.json` :

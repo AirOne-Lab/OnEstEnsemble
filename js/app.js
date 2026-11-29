@@ -1,15 +1,15 @@
 const gridContainer = document.getElementById("grid-container");
 const chapterNav = document.getElementById("chapter-nav");
 const emptyState = document.getElementById("empty-state");
-const filterTag = document.getElementById("filter-tag");
 const filterLocation = document.getElementById("filter-location");
+const placeValue = document.getElementById("place-value");
+const placeList = document.getElementById("place-list");
 
 const overlay = document.getElementById("overlay");
 const overlayPosition = document.getElementById("overlay-position");
 const overlayImage = document.getElementById("overlay-image");
 const overlayTitle = document.getElementById("overlay-title");
 const overlayMeta = document.getElementById("overlay-meta");
-const overlayTags = document.getElementById("overlay-tags");
 const overlayDescription = document.getElementById("overlay-description");
 const descriptionToggle = document.getElementById("overlay-description-toggle");
 const overlayCartouche = document.querySelector(".overlay-cartouche");
@@ -72,8 +72,34 @@ function slugify(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
 }
 
+// Menu « Lieu » : le pays (dernier élément du lieu, après la dernière virgule) détermine le continent.
+// Un pays absent de ces listes apparaît sous « Autres lieux » : l'ajouter ici.
+const CONTINENTS = [
+  ["Afrique", ["Afrique du Sud", "Angola", "Botswana", "Burundi", "Cap-Vert", "Kenya", "Maroc", "Mauritanie", "Namibie", "Rwanda", "Sénégal", "Tanzanie", "Zambie", "Zimbabwe"]],
+  ["Asie", ["Cambodge", "Chine", "Corée du Sud", "Inde", "Indonésie", "Japon", "Kazakhstan", "Kirghizistan", "Laos", "Mongolie", "Népal", "Ouzbékistan", "Tadjikistan", "Thaïlande", "Turquie", "Vietnam"]],
+  ["Amérique centrale", ["Belize", "Costa Rica", "Guatemala", "Honduras", "Nicaragua", "Panama", "Salvador"]],
+  ["Amérique du Sud", ["Argentine", "Bolivie", "Brésil", "Chili", "Colombie", "Équateur", "Guyane", "Paraguay", "Pérou", "Suriname", "Uruguay", "Venezuela"]],
+  ["Amérique du Nord", ["Canada", "États-Unis", "Mexique"]],
+  ["Europe", ["Albanie", "Allemagne", "Autriche", "Belgique", "Bosnie-Herzégovine", "Bulgarie", "Croatie", "Danemark", "Espagne", "France", "Grèce", "Hongrie", "Irlande", "Islande", "Italie", "Kosovo", "Macédoine du Nord", "Monténégro", "Norvège", "Pays-Bas", "Pologne", "Portugal", "Roumanie", "Royaume-Uni", "Serbie", "Slovénie", "Suède", "Suisse"]],
+];
+const OTHER_PLACES = "Autres lieux";
+
+// « Fitz Roy, Argentine » → { place: "Fitz Roy", country: "Argentine" }
+function splitLocation(location) {
+  const parts = String(location || "").split(",").map((part) => part.trim()).filter(Boolean);
+  const country = parts.pop() || "";
+  return { place: parts.join(", "), country };
+}
+
+function continentOf(country) {
+  const key = slugify(country);
+  const match = CONTINENTS.find(([, countries]) => countries.some((c) => slugify(c) === key));
+  return match ? match[0] : OTHER_PLACES;
+}
+
 let allPhotos = [];
 let sizes = [];
+let selectedLocation = "";
 let visiblePhotos = [];
 let currentIndex = -1;
 
@@ -110,31 +136,106 @@ async function loadData() {
   sizes = await sizesRes.json();
 }
 
+function placeOptionHtml(value, name, country = "") {
+  return `
+    <button type="button" class="place-option" role="option" tabindex="-1" data-value="${escapeHtml(value)}" aria-selected="${value === selectedLocation}">
+      <span class="place-option-name">${escapeHtml(name)}</span>
+      ${country ? `<span class="place-option-country">${escapeHtml(country)}</span>` : ""}
+    </button>
+  `;
+}
+
 function populateFilters() {
-  const tags = new Set();
-  const locations = new Set();
-  for (const photo of allPhotos) {
-    (photo.tags || []).forEach((t) => tags.add(t));
-    if (photo.location) locations.add(photo.location);
+  const locations = [...new Set(allPhotos.map((photo) => photo.location).filter(Boolean))]
+    .map((value) => ({ value, ...splitLocation(value) }))
+    .sort((a, b) => a.country.localeCompare(b.country, "fr") || a.place.localeCompare(b.place, "fr"));
+
+  let html = placeOptionHtml("", "Tous les lieux");
+  for (const continent of [...CONTINENTS.map(([name]) => name), OTHER_PLACES]) {
+    const group = locations.filter((location) => continentOf(location.country) === continent);
+    if (!group.length) continue; // un continent sans photo n'est pas affiché
+    const id = `place-group-${slugify(continent)}`;
+    html += `<div class="place-group" role="group" aria-labelledby="${id}"><div class="place-group-title" id="${id}">${escapeHtml(continent)}</div>`;
+    // Lieu réduit au seul pays : le pays sert de nom.
+    html += group.map(({ value, place, country }) => (place
+      ? placeOptionHtml(value, place.split(",")[0], country)
+      : placeOptionHtml(value, country))).join("");
+    html += "</div>";
   }
-  for (const tag of [...tags].sort()) {
-    filterTag.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`);
+  placeList.innerHTML = html;
+}
+
+const placeOptions = () => [...placeList.querySelectorAll(".place-option")];
+
+function openPlaceList() {
+  placeList.hidden = false;
+  filterLocation.setAttribute("aria-expanded", "true");
+  const current = placeOptions().find((option) => option.dataset.value === selectedLocation) || placeOptions()[0];
+  if (!current) return;
+  // Le choix en cours est amené au milieu de la liste, sans faire défiler la page.
+  placeList.scrollTop = current.offsetTop - (placeList.clientHeight - current.offsetHeight) / 2;
+  current.focus({ preventScroll: true });
+}
+
+function closePlaceList({ restoreFocus = false } = {}) {
+  if (placeList.hidden) return;
+  placeList.hidden = true;
+  filterLocation.setAttribute("aria-expanded", "false");
+  if (restoreFocus) filterLocation.focus({ preventScroll: true });
+}
+
+function selectPlace(option) {
+  selectedLocation = option.dataset.value;
+  placeOptions().forEach((o) => o.setAttribute("aria-selected", String(o === option)));
+  placeValue.textContent = selectedLocation
+    ? option.querySelector(".place-option-name").textContent
+    : "Tous les lieux";
+  filterLocation.classList.toggle("is-filtered", Boolean(selectedLocation));
+  closePlaceList({ restoreFocus: true });
+  applyFilters();
+}
+
+function onPlaceKeydown(event) {
+  if (placeList.hidden) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      openPlaceList();
+    }
+    return;
   }
-  for (const loc of [...locations].sort()) {
-    filterLocation.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`);
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closePlaceList({ restoreFocus: true });
+    return;
   }
+  if (event.key === "Tab") {
+    closePlaceList({ restoreFocus: true });
+    return;
+  }
+  const options = placeOptions();
+  const index = options.indexOf(document.activeElement);
+  const target = {
+    ArrowDown: Math.min(index + 1, options.length - 1),
+    ArrowUp: Math.max(index - 1, 0),
+    Home: 0,
+    End: options.length - 1,
+  }[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  options[target].focus();
 }
 
 function applyFilters() {
-  const tag = filterTag.value;
-  const location = filterLocation.value;
-  visiblePhotos = allPhotos.filter((photo) => {
-    const matchesTag = !tag || (photo.tags || []).includes(tag);
-    const matchesLocation = !location || photo.location === location;
-    return matchesTag && matchesLocation;
-  });
+  visiblePhotos = allPhotos.filter((photo) => !selectedLocation || photo.location === selectedLocation);
   visiblePhotos.sort((a, b) => chapterOrder(a) - chapterOrder(b));
   renderGrid();
+}
+
+// Vignette : le pays est seul sur la dernière ligne.
+function thumbLocationHtml(location) {
+  const { place, country } = splitLocation(location);
+  if (!country) return "";
+  return `<span class="thumb-location">${place ? `<span class="thumb-place">${escapeHtml(place)}</span>` : ""}<span class="thumb-country">${escapeHtml(country)}</span></span>`;
 }
 
 function thumbHtml(photo, index) {
@@ -143,7 +244,7 @@ function thumbHtml(photo, index) {
       <img src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.title)}" loading="lazy">
       <span class="thumb-overlay">
         <span class="thumb-name">${escapeHtml(photo.title)}</span>
-        ${photo.location ? `<span class="thumb-location">${escapeHtml(photo.location)}</span>` : ""}
+        ${thumbLocationHtml(photo.location)}
       </span>
     </button>
   `;
@@ -296,13 +397,10 @@ function renderDetail(photo) {
   overlayDescription.textContent = photo.description || "";
   collapseDescription();
 
-  // Lieu — date, puis les étiquettes sur la même ligne (pas de rangée en plus : le bandeau reste bas).
+  // Lieu — date.
   const metaLine = [photo.location, formatDateFr(photo.shot_date)].filter(Boolean).join(" — ");
-  const tagsLine = (photo.tags || []).join(" · ");
-  const fullMeta = [metaLine, tagsLine].filter(Boolean).join("  ·  ");
-  overlayMeta.textContent = fullMeta;
-  overlayMeta.hidden = !fullMeta;
-  overlayTags.hidden = true;
+  overlayMeta.textContent = metaLine;
+  overlayMeta.hidden = !metaLine;
 
   renderSizesTable(photo);
   const associations = window.CONFIG.ASSOCIATIONS || [];
@@ -636,8 +734,19 @@ gridContainer.addEventListener("click", (event) => {
   if (thumb) openDetail(Number(thumb.dataset.index));
 });
 
-filterTag.addEventListener("change", applyFilters);
-filterLocation.addEventListener("change", applyFilters);
+filterLocation.addEventListener("click", () => {
+  if (placeList.hidden) openPlaceList();
+  else closePlaceList();
+});
+placeList.addEventListener("click", (event) => {
+  const option = event.target.closest(".place-option");
+  if (option) selectPlace(option);
+});
+filterLocation.parentElement.addEventListener("keydown", onPlaceKeydown);
+// Un clic (ou un toucher) en dehors du menu le referme.
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".place-filter")) closePlaceList();
+});
 
 document.getElementById("overlay-close").addEventListener("click", closeDetail);
 document.getElementById("arrow-prev").addEventListener("click", () => showNext(-1));
