@@ -661,8 +661,9 @@ body {
 }
 
 .modal-content {
+  --text: #3d3d3d; /* fenêtre de commande : un gris foncé, moins dense que le noir */
   background: #fff;
-  color: #111;
+  color: var(--text);
   border-radius: 8px;
   padding: 2rem;
   width: 100%;
@@ -729,11 +730,12 @@ body {
   opacity: 0.45;
 }
 
+/* La disponibilité suit directement le nom du groupe, en plus discret. */
 .group-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  column-gap: 0.5rem;
   margin-bottom: 0.4rem;
 }
 
@@ -742,18 +744,19 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
   margin: 0;
 }
 
 .group-availability {
-  font-size: 0.85rem;
-  color: var(--text);
+  font-size: 0.78rem;
+  color: var(--muted);
   margin: 0;
 }
 
-.group-availability.is-sold-out {
-  color: var(--muted);
+.group-availability::before {
+  content: "·";
+  margin-right: 0.5rem;
 }
 
 .sizes-table {
@@ -786,10 +789,6 @@ body {
   padding: 0.4rem 0.75rem 0.4rem 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.95rem;
-}
-
-.sizes-table td.col-price {
-  font-weight: 500;
 }
 
 .sizes-table td.col-fee {
@@ -872,11 +871,16 @@ body {
   cursor: pointer;
 }
 
+/* Message : un vrai cadre, plus grand que les champs d'une ligne. */
 .field textarea {
   resize: none;
   field-sizing: content; /* grandit avec le texte saisi */
-  min-height: 2.1rem;
-  max-height: 7rem;
+  min-height: 6rem;
+  max-height: 12rem;
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--champ-bord);
+  border-radius: 4px;
 }
 
 .field input:focus,
@@ -885,6 +889,10 @@ body {
   outline: none;
   border-bottom-color: var(--text);
   box-shadow: 0 1px 0 var(--text);
+}
+
+.field textarea:focus {
+  box-shadow: none; /* le cadre foncé suffit */
 }
 
 .field-consent {
@@ -984,6 +992,7 @@ body {
 
   #request-modal .modal-content {
     padding-top: 1.5rem;
+    padding-bottom: 1rem;
   }
 
   .association-mention {
@@ -991,24 +1000,74 @@ body {
   }
 
   .sizes-table td {
-    padding-top: 0.3rem;
-    padding-bottom: 0.3rem;
+    padding-top: 0.22rem;
+    padding-bottom: 0.22rem;
   }
 
   .format-group {
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.55rem;
   }
 
   .reservation-form {
-    padding-top: 0.8rem;
+    padding-top: 0.7rem;
   }
 
   .reservation-intro {
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.6rem;
   }
 
   .field {
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .field textarea {
+    min-height: 3.85rem;
+  }
+
+  .resa-bouton {
+    margin-top: 0.6rem;
+  }
+}
+
+/* Écrans très peu hauts : on resserre encore pour garder « Réserver » visible. */
+@media (min-width: 1024px) and (max-height: 720px) {
+  #request-modal .modal-content {
+    padding-top: 0.9rem;
+  }
+
+  .sizes-table td {
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+  }
+
+  .format-group {
+    margin-bottom: 0.35rem;
+  }
+
+  .association-mention {
+    margin-bottom: 0.5rem;
+  }
+
+  .reservation-form {
+    padding-top: 0.5rem;
+  }
+
+  .reservation-intro {
+    margin-bottom: 0.4rem;
+  }
+
+  .field {
+    margin-bottom: 0.25rem;
+  }
+
+  .field textarea {
+    min-height: 3.2rem;
+  }
+
+  .resa-bouton {
+    margin-top: 0.4rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
   }
 }
 
@@ -1034,8 +1093,8 @@ body {
   }
 
   .modal-content {
+    --text: #dadada;
     background: #1c1c1c;
-    color: #f2f2f2;
     color-scheme: dark; /* case à cocher, liste déroulante et barre de défilement natives en sombre */
   }
 
