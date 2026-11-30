@@ -5,7 +5,7 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 
 DUREE_RESERVATION = timedelta(days=7)
-PETIT_TOTAL = 3
+PETIT_TOTAL = 5
 MAX_EN_ATTENTE_PAR_CLE = 2
 PLAFOND_PAR_JOUR = 30
 PURGE_APRES = timedelta(days=30)

@@ -13,7 +13,7 @@ class DisponibilitesTest(unittest.TestCase):
     def test_sans_reservation_rend_le_stock_de_base(self):
         d = dispo([])
         self.assertEqual(d["P006"]["grand"], {"restant": 3, "total": 3, "en_attente": 0})
-        self.assertEqual(d["P006"]["petit"], {"restant": 3, "total": 3, "en_attente": 0})
+        self.assertEqual(d["P006"]["petit"], {"restant": 5, "total": 5, "en_attente": 0})
 
     def test_en_attente_active_retire_un_exemplaire(self):
         g = dispo([resa(expire_dans=timedelta(days=3))])["P006"]["grand"]
@@ -37,7 +37,7 @@ class DisponibilitesTest(unittest.TestCase):
 
     def test_petit_format_independant(self):
         d = dispo([resa(format="10x15")])["P006"]
-        self.assertEqual((d["grand"]["restant"], d["petit"]["restant"]), (3, 2))
+        self.assertEqual((d["grand"]["restant"], d["petit"]["restant"]), (3, 4))
 
     def test_restant_jamais_negatif(self):
         rs = [resa("R-0001", photo="P001", statut="confirmee"), resa("R-0002", photo="P001", statut="confirmee")]

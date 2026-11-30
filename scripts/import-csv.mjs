@@ -19,7 +19,7 @@ chapter, featured, edition_size. Les colonnes fichier et chapitre ne servent qu'
 - title : une cellule vide laisse le titre actuel
 - chapter : Aqua, Terra, Ignis, Aer, Fera, Homo, Reserve, ou vide
 - featured : "oui" pour la section Selection, vide sinon
-- edition_size : vide = ne pas toucher ; sinon 1 ou 3 (saisie initiale uniquement, pas pour une vente).`);
+- edition_size : vide = ne pas toucher ; sinon 1, 3 ou 5 (saisie initiale uniquement, pas pour une vente).`);
   process.exit(1);
 }
 

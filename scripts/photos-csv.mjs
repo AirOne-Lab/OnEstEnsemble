@@ -50,11 +50,11 @@ export function appliquerLignes(photos, lignes, chapitresValides = ["Aqua", "Ter
     if (present("featured")) photo.featured = /^oui$/i.test(ligne.featured.trim());
     if (present("edition_size") && ligne.edition_size) {
       const taille = Number(ligne.edition_size);
-      if (taille === 1 || taille === 3) {
+      if ([1, 3, 5].includes(taille)) {
         photo.edition_size = taille;
         photo.remaining_large = taille;
       } else {
-        bilan.messages.push(`edition_size invalide (doit être 1 ou 3) pour ${ligne.reference}, ignoré.`);
+        bilan.messages.push(`edition_size invalide (doit être 1, 3 ou 5) pour ${ligne.reference}, ignoré.`);
       }
     }
     bilan.mises_a_jour++;

@@ -113,7 +113,7 @@ function isAvailable(photo) {
   return photo.remaining_large > 0 || photo.remaining_10x15 > 0;
 }
 
-const SMALL_FORMAT_TOTAL = 3;
+const SMALL_FORMAT_TOTAL = 5; // même total que PETIT_TOTAL dans reservation/core.py
 
 function setAvailabilityText(el, remaining, total, { groupEl, label, etat } = {}) {
   const soldOut = remaining <= 0;
@@ -159,6 +159,9 @@ const placeOptions = () => [...placeList.querySelectorAll(".place-option")];
 function openPlaceList() {
   placeList.hidden = false;
   filterLocation.setAttribute("aria-expanded", "true");
+  // La liste s'ouvre sous le bouton ; si elle sort de l'écran, elle s'aligne sur son bord droit.
+  placeList.classList.remove("is-flipped");
+  if (placeList.getBoundingClientRect().right > document.documentElement.clientWidth - 8) placeList.classList.add("is-flipped");
   const current = placeOptions().find((option) => option.dataset.value === selectedContinent) || placeOptions()[0];
   if (current) current.focus({ preventScroll: true });
 }
@@ -298,7 +301,11 @@ const VOLET_MS = 380; // doit rester égal à --volet-duree (css)
 
 // Nombre de lignes affichées quand le texte est replié (voir --lignes-replie en css).
 const collapsedLines = () => (window.matchMedia("(max-width: 767px)").matches ? 2 : 3);
-const lineHeightPx = (el) => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.55;
+const lineHeightPx = (el) => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.38;
+
+// Chaque retour à la ligne du texte ouvre un paragraphe : l'espace entre paragraphes se distingue de l'interligne.
+const paragraphsHtml = (text) => String(text || "").split(/\n+/).map((part) => part.trim()).filter(Boolean)
+  .map((part) => `<p>${escapeHtml(part)}</p>`).join("");
 
 // Remise à l'état replié, sans animation (changement de photo, redimensionnement, fin de fermeture animée).
 function collapseDescription() {
@@ -378,7 +385,7 @@ function renderDetail(photo) {
   overlayImage.src = photo.image;
   overlayImage.alt = photo.title;
   overlayTitle.textContent = photo.title;
-  overlayDescription.textContent = photo.description || "";
+  overlayDescription.innerHTML = paragraphsHtml(photo.description);
   collapseDescription();
 
   // Lieu — date.

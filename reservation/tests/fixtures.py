@@ -3,9 +3,9 @@ from datetime import datetime, timedelta, timezone
 MAINTENANT = datetime(2026, 11, 14, 10, 0, 0, tzinfo=timezone.utc)
 
 PHOTOS = [
-    {"reference": "P006", "edition_size": 3, "remaining_large": 3, "remaining_10x15": 3},
-    {"reference": "P001", "edition_size": 1, "remaining_large": 1, "remaining_10x15": 3},
-    {"reference": "P002", "edition_size": 1, "remaining_large": 0, "remaining_10x15": 3},
+    {"reference": "P006", "edition_size": 3, "remaining_large": 3, "remaining_10x15": 5},
+    {"reference": "P001", "edition_size": 1, "remaining_large": 1, "remaining_10x15": 5},
+    {"reference": "P002", "edition_size": 1, "remaining_large": 0, "remaining_10x15": 5},
 ]
 
 

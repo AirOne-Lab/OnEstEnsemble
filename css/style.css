@@ -8,6 +8,7 @@
   --border: #e2e2e0;
   --surface: #fff;
   --highlight: #f0f0ec;
+  --separator: #bdbdb8;
   --overlay-bg: #0a0a0a;
   --radius: 2px;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -55,7 +56,7 @@ body {
   margin: 0 0 0.9rem;
   color: var(--muted);
   font-size: 0.95rem;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 
 .site-subtitle p:last-child {
@@ -68,7 +69,7 @@ body {
   text-underline-offset: 2px;
 }
 
-/* Barre de la galerie : chapitres à gauche, « Lieu » à droite sur la même ligne. */
+/* Barre de la galerie : les chapitres, puis « Lieu », séparé d'eux par un filet. */
 .gallery-bar {
   display: flex;
   flex-wrap: wrap;
@@ -83,10 +84,17 @@ body {
   gap: 0.4rem 1.25rem;
 }
 
-/* Menu « Lieu » : même typographie que les chapitres. Reste à droite, même passé à la ligne. */
+/* Menu « Lieu » : même typographie que les chapitres, un peu à l'écart car il filtre au lieu de faire défiler. */
 .place-filter {
   position: relative;
-  margin-left: auto;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--separator);
+}
+
+/* Sans chapitres affichés, rien à séparer. */
+.chapter-nav[hidden] + .place-filter {
+  padding-left: 0;
+  border-left: 0;
 }
 
 .chapter-nav a,
@@ -135,7 +143,7 @@ body {
 .place-list {
   position: absolute;
   top: calc(100% + 0.6rem);
-  right: 0;
+  left: 0;
   z-index: 20;
   width: max-content;
   padding: 0.4rem 0;
@@ -152,8 +160,13 @@ body {
   border: none;
   background: none;
   font-family: inherit;
-  text-align: right;
+  text-align: left;
   cursor: pointer;
+}
+
+.place-list.is-flipped {
+  left: auto;
+  right: 0;
 }
 
 .place-option:hover,
@@ -488,15 +501,27 @@ body {
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.85);
   max-width: 72rem; /* le texte occupe toute la largeur disponible du bandeau, plafonné sur très grand écran */
-  line-height: 1.55;
-  white-space: pre-line;
+  line-height: 1.38;
+}
+
+#overlay-description p {
+  margin: 0;
+}
+
+#overlay-description p + p {
+  margin-top: 0.7em; /* entre paragraphes : un espace visible, en plus de l'interligne */
+}
+
+/* Replié : lignes continues, pour que la coupure tombe toujours entre deux lignes. */
+#overlay-description.is-collapsed p + p {
+  margin-top: 0;
 }
 
 /* Description longue : 5 lignes puis « Lire la suite » ; dépliée, elle défile dans un bloc de hauteur limitée
    pour ne jamais écraser la photo. */
 /* Replié : N lignes (--lignes-replie). Coupure par hauteur : elle s'anime en douceur avec le volet. */
 #overlay-description.is-collapsed {
-  max-height: calc(var(--lignes-replie) * 1.55em);
+  max-height: calc(var(--lignes-replie) * 1.38em);
   overflow: hidden;
 }
 
@@ -1005,6 +1030,7 @@ body {
     --border: #333;
     --surface: #1c1c1c;
     --highlight: #2a2a2a;
+    --separator: #4a4a4a;
   }
 
   .modal-content {
@@ -1044,6 +1070,24 @@ body {
 
   .chapter-title {
     font-size: 1.6rem;
+  }
+
+  /* Chapitres et « Lieu » tiennent sur une seule ligne. */
+  .gallery-bar {
+    column-gap: 0.6rem;
+  }
+
+  .chapter-nav {
+    column-gap: 0.55rem;
+  }
+
+  .chapter-nav a,
+  .place-button {
+    letter-spacing: 0.05em;
+  }
+
+  .place-filter {
+    padding-left: 0.6rem;
   }
 
   .chapter-section {

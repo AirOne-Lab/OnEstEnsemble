@@ -8,8 +8,8 @@ window.CONFIG = {
   // Associations entre lesquelles le visiteur flèche son don. L'identifiant (id) est
   // connu de la fonction de réservation : ne pas le changer sans changer reservation/core.py.
   ASSOCIATIONS: [
-    { id: "surfrider", name: "Surfrider Foundation", url: "https://surfrider.eu" },
-    { id: "secours-populaire", name: "Secours populaire", url: "https://www.secourspopulaire.fr" },
+    { id: "surfrider", name: "Surfrider Foundation", url: "https://www.surfrider.fr" },
+    { id: "secours-populaire", name: "Secours populaire", url: "https://www.secourspopulaire.fr/qui-sommes-nous/campagnes/vacances/" },
   ],
   // Adresse publique de la fonction de réservation (voir reservation/MISE-EN-LIGNE.md).
   // Vide : le site garde le formulaire Tally.

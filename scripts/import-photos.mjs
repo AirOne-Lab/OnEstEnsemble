@@ -108,9 +108,9 @@ function importFolder(sourceDir) {
       chapter,
       featured,
       image: `photos/${destName}`,
-      edition_size: 1,
-      remaining_large: 1,
-      remaining_10x15: 3,
+      edition_size: 5,
+      remaining_large: 5,
+      remaining_10x15: 5,
       source_filename: file,
     });
 

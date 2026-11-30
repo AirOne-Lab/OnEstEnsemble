@@ -26,8 +26,9 @@ Le script copie chaque image dans `/photos`, la redimensionne pour le web
 (2000px de long côté maximum, compression JPEG qualité 82 via `sips`, l'outil
 d'image intégré à macOS — vos fichiers originaux dans le dossier source ne
 sont pas modifiés), lui attribue une référence (P001, P002…) et ajoute une
-entrée dans `data/photos.json` avec des valeurs par défaut (`edition_size: 1`,
-`remaining_large: 1`, `remaining_10x15: 3`, titre déduit du nom de fichier).
+entrée dans `data/photos.json` avec des valeurs par défaut (`edition_size: 5`,
+`remaining_large: 5`, `remaining_10x15: 5`, titre déduit du nom de fichier ; le
+total de 5 petits formats est aussi fixé dans `js/app.js` et `reservation/core.py`).
 Il ne réimporte jamais deux fois le même fichier. Éditez ensuite
 `data/photos.json` à la main pour compléter titre, description, lieu, date et
 tags.
