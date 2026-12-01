@@ -369,8 +369,6 @@ function refreshDescriptionToggle() {
   const truncated = overlayDescription.scrollHeight - overlayDescription.clientHeight > lineHeightPx(overlayDescription) * 0.6;
   descriptionToggle.hidden = !truncated;
   overlayDescription.classList.toggle("is-truncated", truncated); // la dernière ligne s'estompe
-  overlayCartouche.classList.toggle("can-expand", truncated);     // sur téléphone, les tirages n'apparaissent qu'une fois déplié
-  cartoucheSlot.classList.toggle("can-expand", truncated);        // et le bandeau épouse alors son contenu (voir css)
 }
 
 window.addEventListener("resize", () => {
@@ -880,12 +878,12 @@ function prepareHighDrag(fromNormal, landscape = false) {
     overlayCartouche.classList.remove("is-closing");
     return { kind: "high", lo, hi: overlayCartouche.offsetHeight, h0: overlayCartouche.offsetHeight, landscape };
   }
-  const clampPx = overlayDescription.offsetHeight;
-  overlayCartouche.style.height = `${lo}px`;
   overlayDescription.classList.remove("is-collapsed");
-  const fullPx = overlayDescription.scrollHeight;
   overlayCartouche.classList.add("is-expanded");
-  const hi = Math.min(lo + (fullPx - clampPx), window.innerHeight * 0.62);
+  overlayCartouche.style.height = "auto";
+  let hi = overlayCartouche.offsetHeight; // hauteur naturelle du bandeau déplié (texte entier, tirages), plafonnée par le css
+  if (!overlayAvailability.hidden) hi = Math.max(hi, lo + 48); // texte court : le bandeau monte tout de même pour montrer les tirages
+  overlayCartouche.style.height = `${lo}px`;
   if (hi <= lo + 4) { // rien de plus à révéler
     overlayDescription.classList.add("is-collapsed");
     overlayCartouche.classList.remove("is-expanded");
@@ -936,7 +934,7 @@ function beginSheetDrag(dy) {
   }
   if (minimized) return up ? prepareLowDrag(true) : null;
   if (expanded) return !up && overlayCartouche.scrollTop <= 0 ? prepareHighDrag(false) : null; // sinon le texte défile
-  if (up) return descriptionToggle.hidden ? null : prepareHighDrag(true);
+  if (up) return prepareHighDrag(true); // sans rien de plus à révéler (texte court, tirages épuisés), le geste est refusé
   return prepareLowDrag(false);
 }
 
