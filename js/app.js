@@ -307,8 +307,25 @@ const lineHeightPx = (el) => parseFloat(getComputedStyle(el).lineHeight) || pars
 const paragraphsHtml = (text) => String(text || "").split(/\n+/).map((part) => part.trim()).filter(Boolean)
   .map((part) => `<p>${escapeHtml(part)}</p>`).join("");
 
+// Téléphone en portrait : quand le bandeau monte, la photo monte aussi pour rester visible au-dessus de lui
+// (elle ne dépasse pas le haut de la zone photo : le numéro et la croix restent à leur place).
+const imageWrap = overlayImage.parentElement;
+function shiftPhoto(sheetHeight) {
+  let shift = 0;
+  if (sheetHeight > 0 && window.matchMedia("(max-width: 767px)").matches && !landscapePhone.matches) {
+    const stageTop = document.querySelector(".overlay-stage").getBoundingClientRect().top;
+    // positions naturelles (offsetTop ignore la translation en cours)
+    const imgTop = stageTop + imageWrap.offsetTop + overlayImage.offsetTop;
+    const imgBottom = imgTop + overlayImage.offsetHeight;
+    const sheetTop = cartoucheSlot.getBoundingClientRect().bottom - sheetHeight;
+    shift = Math.min(Math.max(imgBottom - (sheetTop - 8), 0), Math.max(imgTop - stageTop - 4, 0));
+  }
+  imageWrap.style.transform = shift ? `translateY(${-shift}px)` : "";
+}
+
 // Remise à l'état replié, sans animation (changement de photo, redimensionnement, fin de fermeture animée).
 function collapseDescription() {
+  shiftPhoto(0);
   clearTimeout(collapseTimer);
   overlayCartouche.style.height = "";
   overlayDescription.style.maxHeight = "";
@@ -347,6 +364,7 @@ function expandVolet() {
 // Fermeture : le volet redescend ET le texte se replie ensemble, l'ombre s'estompe ; la remise à l'état
 // replié (invisible) n'a lieu qu'à la fin.
 function collapseVoletAnimated(onDone) {
+  shiftPhoto(0);
   clearTimeout(collapseTimer);
   const fullPx = overlayDescription.offsetHeight;
   overlayDescription.classList.add("is-animating");
@@ -438,6 +456,11 @@ function openDetail(index) {
   const photo = visiblePhotos[index];
   if (!photo) return;
 
+  imageWrap.style.transition = "none"; // la photo repart de sa place, sans glissement
+  imageWrap.style.transform = "";
+  void imageWrap.offsetHeight;
+  imageWrap.style.transition = "";
+
   // La fiche est affichée AVANT d'être remplie : le texte peut alors être mesuré tout de suite
   // (bouton « Lire la suite » si la description est coupée).
   overlay.hidden = false;
@@ -455,7 +478,7 @@ function closeDetail() {
   removeGhosts();
   overlayImage.classList.remove("is-entering");
   overlayCartouche.classList.remove("is-changing");
-  overlay.classList.remove("is-open");
+  overlay.classList.remove("is-open", "is-immersive");
   document.body.style.overflow = "";
   currentIndex = -1;
   setTimeout(() => {
@@ -528,6 +551,7 @@ async function showNext(direction) {
   // 2. Un volet ouvert se referme maintenant, texte invisible : rien ne bouge sous les yeux.
   if (expanded) {
     overlayCartouche.style.height = `${cartoucheSlot.offsetHeight}px`;
+    shiftPhoto(0); // la photo redescend avec le bandeau
     await wait(400);
   }
   await preload;
@@ -800,6 +824,19 @@ cartoucheHandle.addEventListener("click", () => {
 // Balayage horizontal sur la photo : photo suivante ou précédente.
 let swipeStart = null;
 const stage = document.querySelector(".overlay-stage");
+
+// Un toucher sur la photo fait disparaître tout le reste (numéro, croix, flèches, bandeau) : la photo seule, en grand.
+// Un second toucher ramène tout. Le mode reste actif d'une photo à l'autre (balayage ou flèches du clavier).
+function setImmersive(on) {
+  if (on === overlay.classList.contains("is-immersive")) return;
+  if (on && overlayCartouche.classList.contains("is-expanded")) collapseDescription(); // le texte déplié se replie d'abord
+  overlay.classList.toggle("is-immersive", on);
+}
+stage.addEventListener("click", (event) => {
+  if (event.target.closest("button")) return; // flèches
+  if (!requestModal.hidden) return;           // panneau Commander ouvert
+  setImmersive(!overlay.classList.contains("is-immersive"));
+});
 stage.addEventListener("touchstart", (event) => {
   swipeStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
 }, { passive: true });
@@ -821,7 +858,12 @@ descriptionToggle.addEventListener("click", () => {
 overlayDescription.addEventListener("click", (event) => {
   if (event.target.closest("a")) return;
   if (!window.matchMedia("(max-width: 767px)").matches) return;
-  if (overlayDescription.classList.contains("is-collapsed") && !descriptionToggle.hidden) setExpanded(true);
+  if (!overlayDescription.classList.contains("is-collapsed") || descriptionToggle.hidden) return;
+  if (Date.now() < sheetLockedUntil) return;
+  const drag = prepareHighDrag(true); // même mécanique que le geste : texte entier, tirages, photo qui monte
+  if (!drag) return;
+  drag.h = drag.lo;
+  settleSheet(drag, true);
 });
 
 
@@ -860,6 +902,7 @@ function prepareHighDrag(fromNormal, landscape = false) {
   clearTimeout(collapseTimer);
   const lo = cartoucheSlot.offsetHeight;
   cartoucheSlot.classList.add("is-dragging");
+  imageWrap.style.transition = "none"; // la photo suit le bandeau sans animation pendant le geste
   if (!fromNormal) {
     overlayCartouche.classList.remove("is-closing");
     return { kind: "high", lo, hi: overlayCartouche.offsetHeight, h0: overlayCartouche.offsetHeight, landscape };
@@ -875,6 +918,7 @@ function prepareHighDrag(fromNormal, landscape = false) {
     overlayCartouche.classList.remove("is-expanded");
     overlayCartouche.style.height = "";
     cartoucheSlot.classList.remove("is-dragging");
+    imageWrap.style.transition = "";
     return null;
   }
   return { kind: "high", lo, hi, h0: lo };
@@ -925,8 +969,12 @@ function beginSheetDrag(dy) {
 }
 
 function renderSheet(drag) {
-  if (drag.kind === "low") cartoucheSlot.style.height = `${drag.h}px`;
-  else overlayCartouche.style.height = `${drag.h}px`;
+  if (drag.kind === "low") {
+    cartoucheSlot.style.height = `${drag.h}px`;
+  } else {
+    overlayCartouche.style.height = `${drag.h}px`;
+    shiftPhoto(drag.h);
+  }
 }
 
 // Relâchement : le bandeau glisse jusqu'au cran choisi (mêmes durée et courbe que les boutons).
@@ -934,6 +982,7 @@ function settleSheet(drag, toHi) {
   const token = ++sheetToken;
   cartoucheSlot.classList.remove("is-dragging");
   void overlayCartouche.offsetHeight; // le navigateur enregistre la hauteur actuelle : l'animation part de là
+  imageWrap.style.transition = ""; // la photo retrouve son animation (elle rejoint sa place avec le bandeau)
   sheetLockedUntil = Date.now() + VOLET_MS + 80;
   const later = (fn) => setTimeout(() => { if (token === sheetToken) fn(); }, VOLET_MS + 40);
 
@@ -949,12 +998,14 @@ function settleSheet(drag, toHi) {
     });
   } else if (toHi) {
     overlayCartouche.style.height = `${drag.hi}px`;
+    shiftPhoto(drag.hi);
     descriptionToggle.textContent = "Réduire";
     descriptionToggle.setAttribute("aria-expanded", "true");
     if (drag.landscape) applyMinimized(false); // poignée : « bandeau affiché »
   } else {
     overlayCartouche.classList.add("is-closing");
     overlayCartouche.style.height = `${drag.lo}px`;
+    shiftPhoto(0);
     later(() => {
       collapseDescription();
       if (drag.landscape) applyMinimized(true); // en paysage, on revient au bandeau réduit

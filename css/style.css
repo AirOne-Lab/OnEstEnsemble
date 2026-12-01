@@ -333,6 +333,8 @@ body {
   justify-content: space-between;
   padding: 0.75rem 1rem;
   flex-shrink: 0;
+  max-height: 5rem;
+  transition: max-height 0.35s ease, padding 0.35s ease, opacity 0.25s ease;
 }
 
 .overlay-position {
@@ -368,9 +370,11 @@ body {
   justify-content: center;
   overflow: hidden;
   padding: 0.5rem 0.5rem 1.75rem; /* la photo respire au-dessus du cartouche */
+  transition: padding 0.35s ease;
 }
 
 .overlay-image-wrap {
+  transition: transform var(--volet-duree) var(--volet-courbe); /* la photo monte avec le bandeau (voir shiftPhoto) */
   position: relative;
   display: flex;
   align-items: center;
@@ -427,7 +431,7 @@ body {
   height: 2.75rem;
   border-radius: 50%;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, opacity 0.25s ease;
   z-index: 5;
 }
 
@@ -1513,6 +1517,37 @@ body {
   #request-modal.is-open .modal-content {
     transform: translateX(0);
   }
+}
+
+/* Photo seule : un toucher sur la photo fait disparaître numéro, croix, flèches et bandeau (voir setImmersive). */
+#overlay-image {
+  cursor: pointer;
+}
+
+.overlay.is-immersive .overlay-topbar {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.overlay.is-immersive .overlay-arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay.is-immersive .overlay-cartouche-slot {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: height 0.35s ease, opacity 0.25s ease;
+}
+
+.overlay.is-immersive .overlay-stage {
+  padding: 0.25rem;
 }
 
 /* Téléphone en portrait : sans les tirages (visibles seulement déplié), le bandeau épouse son contenu
