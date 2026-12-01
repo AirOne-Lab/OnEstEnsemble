@@ -1260,6 +1260,22 @@ body {
   overflow: hidden;
 }
 
+/* Le doigt appartient au bandeau : sur iPhone, Safari ne doit pas prendre le geste pour un défilement de la page
+   (sinon il l'annule en cours de route et le bandeau retombe). Texte déplié : il défile, sauf sur la poignée et le titre. */
+.overlay-cartouche {
+  touch-action: none;
+}
+
+.overlay-cartouche.is-expanded {
+  touch-action: pan-y;
+}
+
+.overlay-cartouche.is-expanded .cartouche-handle,
+.overlay-cartouche.is-expanded #overlay-title,
+.overlay-cartouche.is-expanded .overlay-meta {
+  touch-action: none;
+}
+
 .overlay-cartouche.is-minimized {
   padding-top: 1.1rem;
   padding-bottom: 0.75rem;
