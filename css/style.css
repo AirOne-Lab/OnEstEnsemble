@@ -1504,6 +1504,14 @@ body {
   }
 }
 
+/* Téléphone en portrait : sans les tirages (visibles seulement déplié), le bandeau épouse son contenu
+   (titre, lieu, 2 lignes, Commander) au lieu de laisser un grand vide sous le texte. Contenu mesuré : ~10,4 rem. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .overlay-cartouche-slot.can-expand:not(.is-minimized) {
+    --cartouche-hauteur: 11rem;
+  }
+}
+
 /* ---------- Téléphone en paysage : le bandeau est réduit par défaut (voir app.js), le titre seul, la photo prend la hauteur ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   :root {

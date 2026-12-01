@@ -370,6 +370,7 @@ function refreshDescriptionToggle() {
   descriptionToggle.hidden = !truncated;
   overlayDescription.classList.toggle("is-truncated", truncated); // la dernière ligne s'estompe
   overlayCartouche.classList.toggle("can-expand", truncated);     // sur téléphone, les tirages n'apparaissent qu'une fois déplié
+  cartoucheSlot.classList.toggle("can-expand", truncated);        // et le bandeau épouse alors son contenu (voir css)
 }
 
 window.addEventListener("resize", () => {
@@ -846,7 +847,7 @@ overlayCartouche.addEventListener("animationend", () => overlayCartouche.classLi
 //  - « haut » : normal ↔ texte complet. Le volet grandit par-dessus la photo et le texte se révèle.
 const SHEET_START_PX = 8;   // en dessous de ce déplacement, c'est un simple toucher
 const SHEET_FLING = 0.4;    // px/ms : un geste vif change de cran même court
-const SHEET_PART = 0.35;    // part du trajet qui suffit à changer de cran
+const SHEET_PART = 0.25;    // part du trajet qui suffit à changer de cran
 let sheet = null;           // geste en cours : { x, y, drag, v, lastY, lastT, dead }
 let sheetLockedUntil = 0;   // une animation d'aimantation est en cours
 let sheetToken = 0;
