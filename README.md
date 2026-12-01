@@ -52,6 +52,20 @@ Pour lister les photos existantes et leur stock restant :
 node scripts/import-photos.mjs --list
 ```
 
+## Remplacer des photos par une version plus définie
+
+L'import ne sait pas inventer de détails : un original de 1086 px, agrandi à 2000 px, reste
+pixelisé (et un tirage de 60×40 cm exige bien davantage). Pour remplacer une photo par un fichier
+plus grand, déposez-le dans un dossier, nommé d'après sa référence (`P062.jpg`) ou son nom
+d'origine, puis lancez :
+
+```bash
+node scripts/remplacer-photos.mjs ~/Desktop/photos-hd .
+```
+
+Un fichier qui n'est pas plus grand que l'original est ignoré ; l'image du site est limitée à
+2000 px. Si les originaux sont dans `_Galerie/`, ils servent de référence pour la comparaison.
+
 ## Compléter les titres et descriptions dans un tableur
 
 ```bash
