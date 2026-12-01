@@ -366,12 +366,18 @@ function collapseVoletAnimated(onDone) {
 // de taille (rotation du téléphone) ou quand les polices finissent de charger (le texte se reflue).
 function refreshDescriptionToggle() {
   if (overlay.hidden || !overlayDescription.classList.contains("is-collapsed")) return;
-  descriptionToggle.hidden = overlayDescription.scrollHeight - overlayDescription.clientHeight <= lineHeightPx(overlayDescription) * 0.6;
+  const truncated = overlayDescription.scrollHeight - overlayDescription.clientHeight > lineHeightPx(overlayDescription) * 0.6;
+  descriptionToggle.hidden = !truncated;
+  overlayDescription.classList.toggle("is-truncated", truncated); // la dernière ligne s'estompe
+  overlayCartouche.classList.toggle("can-expand", truncated);     // sur téléphone, les tirages n'apparaissent qu'une fois déplié
 }
 
 window.addEventListener("resize", () => {
   // La hauteur du volet est calculée pour la taille d'écran de l'ouverture : on le referme proprement.
-  if (overlayCartouche.classList.contains("is-expanded")) collapseDescription();
+  if (overlayCartouche.classList.contains("is-expanded")) {
+    collapseDescription();
+    if (landscapePhone.matches) applyMinimized(true); // en paysage, pas d'état intermédiaire : réduit ou par-dessus la photo
+  }
   refreshDescriptionToggle();
 });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshDescriptionToggle);
@@ -410,6 +416,24 @@ function renderDetail(photo) {
   badgeSoldOut.textContent = onHold ? ReservationLogic.libelleEtat("reserve") : "Épuisé";
 }
 
+// Téléphone en paysage : la photo a besoin de toute la hauteur, le bandeau est réduit (titre seul).
+// On le tire vers le haut pour lire ; en revenant en portrait, il retrouve l'état d'avant.
+const landscapePhone = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
+let minimizedBeforeLandscape = null;
+
+function syncLandscapeSheet() {
+  if (landscapePhone.matches) {
+    if (minimizedBeforeLandscape !== null) return;
+    minimizedBeforeLandscape = overlayCartouche.classList.contains("is-minimized");
+    setMinimized(true);
+  } else if (minimizedBeforeLandscape !== null) {
+    const restore = minimizedBeforeLandscape;
+    minimizedBeforeLandscape = null;
+    setMinimized(restore);
+  }
+}
+landscapePhone.addEventListener("change", () => { if (!overlay.hidden) syncLandscapeSheet(); });
+
 function openDetail(index) {
   currentIndex = index;
   const photo = visiblePhotos[index];
@@ -419,7 +443,9 @@ function openDetail(index) {
   // (bouton « Lire la suite » si la description est coupée).
   overlay.hidden = false;
   renderDetail(photo);
+  syncLandscapeSheet();
   preloadNeighbours(index);
+  hintSheetOnce();
 
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => overlay.classList.add("is-open"));
@@ -748,16 +774,29 @@ overlay.addEventListener("click", (event) => {
 
 // Poignée : réduit le bandeau à une fine barre (titre + Commander) pour laisser toute la place à la photo.
 // Le choix est conservé d'une photo à l'autre.
+function applyMinimized(minimize) {
+  overlayCartouche.classList.toggle("is-minimized", minimize);
+  cartoucheSlot.classList.toggle("is-minimized", minimize);
+  cartoucheHandle.setAttribute("aria-expanded", String(!minimize));
+  cartoucheHandle.setAttribute("aria-label", minimize ? "Afficher le bandeau" : "Réduire le bandeau");
+}
+
+function setMinimized(minimize) {
+  if (minimize && overlayCartouche.classList.contains("is-expanded")) setExpanded(false, () => applyMinimized(true));
+  else applyMinimized(minimize);
+}
+
+// Volet de texte : déplie ou replie le texte (bouton « Lire la suite » ou geste du doigt).
+function setExpanded(expand, onDone) {
+  if (expand) expandVolet();
+  else collapseVoletAnimated(onDone);
+  descriptionToggle.textContent = expand ? "Réduire" : "Lire la suite";
+  descriptionToggle.setAttribute("aria-expanded", String(expand));
+}
+
 cartoucheHandle.addEventListener("click", () => {
-  const minimize = !overlayCartouche.classList.contains("is-minimized");
-  const apply = () => {
-    overlayCartouche.classList.toggle("is-minimized", minimize);
-    cartoucheSlot.classList.toggle("is-minimized", minimize);
-    cartoucheHandle.setAttribute("aria-expanded", String(!minimize));
-    cartoucheHandle.setAttribute("aria-label", minimize ? "Afficher le bandeau" : "Réduire le bandeau");
-  };
-  if (minimize && overlayCartouche.classList.contains("is-expanded")) collapseVoletAnimated(apply);
-  else apply();
+  if (landscapePhone.matches) toggleLandscapeSheet();
+  else setMinimized(!overlayCartouche.classList.contains("is-minimized"));
 });
 
 // Balayage horizontal sur la photo : photo suivante ou précédente.
@@ -776,12 +815,209 @@ stage.addEventListener("touchend", (event) => {
 
 // « Lire la suite » : le volet glisse vers le haut ; le texte garde exactement le même style, seules plus de lignes apparaissent.
 descriptionToggle.addEventListener("click", () => {
-  const expand = overlayDescription.classList.contains("is-collapsed");
-  if (expand) expandVolet();
-  else collapseVoletAnimated();
-  descriptionToggle.textContent = expand ? "Réduire" : "Lire la suite";
-  descriptionToggle.setAttribute("aria-expanded", String(expand));
+  if (landscapePhone.matches) toggleLandscapeSheet();
+  else setExpanded(overlayDescription.classList.contains("is-collapsed"));
 });
+
+// Téléphone : pas de « Lire la suite » ; toucher le texte qui s'estompe le déplie.
+overlayDescription.addEventListener("click", (event) => {
+  if (event.target.closest("a")) return;
+  if (!window.matchMedia("(max-width: 767px)").matches) return;
+  if (overlayDescription.classList.contains("is-collapsed") && !descriptionToggle.hidden) setExpanded(true);
+});
+
+// Première fiche ouverte sur téléphone : le bandeau se soulève un instant pour montrer qu'il se tire vers le haut.
+let sheetHintShown = false;
+function hintSheetOnce() {
+  if (sheetHintShown || !window.matchMedia("(max-width: 767px)").matches) return;
+  if (descriptionToggle.hidden) return; // texte court : rien à déplier
+  sheetHintShown = true;
+  setTimeout(() => {
+    const idle = !overlay.hidden && !overlayCartouche.classList.contains("is-minimized")
+      && !overlayCartouche.classList.contains("is-expanded") && !cartoucheSlot.classList.contains("is-dragging");
+    if (idle) overlayCartouche.classList.add("is-hinting");
+  }, 700);
+}
+overlayCartouche.addEventListener("animationend", () => overlayCartouche.classList.remove("is-hinting"));
+
+// Geste vertical sur le bandeau : il suit le doigt entre deux crans voisins (réduit ↔ normal ↔ texte complet),
+// puis s'aimante au cran le plus proche (ou au suivant si le geste est vif).
+//  - « bas » : réduit ↔ normal. La hauteur de l'emplacement suit le doigt, le bandeau garde sa mise en page.
+//  - « haut » : normal ↔ texte complet. Le volet grandit par-dessus la photo et le texte se révèle.
+const SHEET_START_PX = 8;   // en dessous de ce déplacement, c'est un simple toucher
+const SHEET_FLING = 0.4;    // px/ms : un geste vif change de cran même court
+const SHEET_PART = 0.35;    // part du trajet qui suffit à changer de cran
+let sheet = null;           // geste en cours : { x, y, drag, v, lastY, lastT, dead }
+let sheetLockedUntil = 0;   // une animation d'aimantation est en cours
+let sheetToken = 0;
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+// Prépare le trajet réduit ↔ normal. Renvoie les hauteurs extrêmes et le point de départ.
+function prepareLowDrag(fromMin) {
+  const rootStyle = getComputedStyle(document.documentElement);
+  const rem = parseFloat(rootStyle.fontSize) || 16;
+  const reduit = parseFloat(rootStyle.getPropertyValue("--cartouche-reduit")) || 4; // en rem (voir css)
+  const lo = Math.min(reduit * rem, window.innerHeight * 0.45);
+  cartoucheSlot.classList.add("is-dragging");
+  if (fromMin) { // mise en page normale dès le début : le texte se révèle à mesure que le bandeau monte
+    overlayCartouche.classList.remove("is-minimized");
+    cartoucheSlot.classList.remove("is-minimized");
+  }
+  const hi = cartoucheSlot.offsetHeight; // hauteur normale
+  overlayCartouche.style.height = `${hi}px`; // le bandeau garde sa taille, l'emplacement se découvre
+  cartoucheSlot.style.height = `${fromMin ? lo : hi}px`;
+  return { kind: "low", lo, hi, h0: fromMin ? lo : hi };
+}
+
+// Prépare le trajet normal ↔ texte complet (même calcul que expandVolet).
+function prepareHighDrag(fromNormal, landscape = false) {
+  clearTimeout(collapseTimer);
+  const lo = cartoucheSlot.offsetHeight;
+  cartoucheSlot.classList.add("is-dragging");
+  if (!fromNormal) {
+    overlayCartouche.classList.remove("is-closing");
+    return { kind: "high", lo, hi: overlayCartouche.offsetHeight, h0: overlayCartouche.offsetHeight, landscape };
+  }
+  const clampPx = overlayDescription.offsetHeight;
+  overlayCartouche.style.height = `${lo}px`;
+  overlayDescription.classList.remove("is-collapsed");
+  const fullPx = overlayDescription.scrollHeight;
+  overlayCartouche.classList.add("is-expanded");
+  const hi = Math.min(lo + (fullPx - clampPx), window.innerHeight * 0.62);
+  if (hi <= lo + 4) { // rien de plus à révéler
+    overlayDescription.classList.add("is-collapsed");
+    overlayCartouche.classList.remove("is-expanded");
+    overlayCartouche.style.height = "";
+    cartoucheSlot.classList.remove("is-dragging");
+    return null;
+  }
+  return { kind: "high", lo, hi, h0: lo };
+}
+
+// Paysage : réduit ↔ texte par-dessus la photo (la photo ne change jamais de taille).
+function prepareLandscapeDrag() {
+  clearTimeout(collapseTimer);
+  cartoucheSlot.classList.add("is-dragging");
+  const lo = cartoucheSlot.offsetHeight; // l'emplacement garde sa hauteur de bandeau réduit
+  overlayCartouche.classList.remove("is-minimized");
+  cartoucheSlot.classList.remove("is-minimized");
+  overlayDescription.classList.remove("is-collapsed");
+  overlayCartouche.classList.add("is-expanded");
+  overlayCartouche.style.height = "auto";
+  const hi = overlayCartouche.offsetHeight; // hauteur du texte, plafonnée par le css (max-height)
+  overlayCartouche.style.height = `${lo}px`;
+  return { kind: "high", lo, hi, h0: lo, landscape: true };
+}
+
+// Bouton ou poignée en paysage : le texte monte par-dessus la photo, ou redescend.
+function toggleLandscapeSheet() {
+  if (Date.now() < sheetLockedUntil) return;
+  if (overlayCartouche.classList.contains("is-expanded")) {
+    const drag = prepareHighDrag(false, true);
+    drag.h = drag.hi;
+    settleSheet(drag, false);
+  } else {
+    const drag = prepareLandscapeDrag();
+    drag.h = drag.lo;
+    settleSheet(drag, true);
+  }
+}
+
+function beginSheetDrag(dy) {
+  const minimized = overlayCartouche.classList.contains("is-minimized");
+  const expanded = overlayCartouche.classList.contains("is-expanded");
+  const up = dy < 0;
+  if (landscapePhone.matches) {
+    if (minimized) return up ? prepareLandscapeDrag() : null;
+    if (expanded) return !up && overlayCartouche.scrollTop <= 0 ? prepareHighDrag(false, true) : null;
+    return null;
+  }
+  if (minimized) return up ? prepareLowDrag(true) : null;
+  if (expanded) return !up && overlayCartouche.scrollTop <= 0 ? prepareHighDrag(false) : null; // sinon le texte défile
+  if (up) return descriptionToggle.hidden ? null : prepareHighDrag(true);
+  return prepareLowDrag(false);
+}
+
+function renderSheet(drag) {
+  if (drag.kind === "low") cartoucheSlot.style.height = `${drag.h}px`;
+  else overlayCartouche.style.height = `${drag.h}px`;
+}
+
+// Relâchement : le bandeau glisse jusqu'au cran choisi (mêmes durée et courbe que les boutons).
+function settleSheet(drag, toHi) {
+  const token = ++sheetToken;
+  cartoucheSlot.classList.remove("is-dragging");
+  void overlayCartouche.offsetHeight; // le navigateur enregistre la hauteur actuelle : l'animation part de là
+  sheetLockedUntil = Date.now() + VOLET_MS + 80;
+  const later = (fn) => setTimeout(() => { if (token === sheetToken) fn(); }, VOLET_MS + 40);
+
+  if (drag.kind === "low") {
+    cartoucheSlot.style.height = `${toHi ? drag.hi : drag.lo}px`;
+    later(() => { // état final posé d'un coup, sans animation (la hauteur est déjà la bonne)
+      cartoucheSlot.classList.add("is-dragging");
+      applyMinimized(!toHi);
+      cartoucheSlot.style.height = "";
+      overlayCartouche.style.height = "";
+      void overlayCartouche.offsetHeight;
+      cartoucheSlot.classList.remove("is-dragging");
+    });
+  } else if (toHi) {
+    overlayCartouche.style.height = `${drag.hi}px`;
+    descriptionToggle.textContent = "Réduire";
+    descriptionToggle.setAttribute("aria-expanded", "true");
+    if (drag.landscape) applyMinimized(false); // poignée : « bandeau affiché »
+  } else {
+    overlayCartouche.classList.add("is-closing");
+    overlayCartouche.style.height = `${drag.lo}px`;
+    later(() => {
+      collapseDescription();
+      if (drag.landscape) applyMinimized(true); // en paysage, on revient au bandeau réduit
+    });
+  }
+}
+
+function endSheetDrag() {
+  const current = sheet;
+  sheet = null;
+  if (!current || !current.drag) return;
+  const drag = current.drag;
+  const fromLo = drag.h0 === drag.lo;
+  const frac = (drag.h - drag.lo) / (drag.hi - drag.lo); // 0 = cran bas, 1 = cran haut
+  let toHi;
+  if (Math.abs(current.v) > SHEET_FLING) toHi = current.v < 0; // doigt vers le haut = bandeau qui monte
+  else toHi = fromLo ? frac > SHEET_PART : frac > 1 - SHEET_PART;
+  settleSheet(drag, toHi);
+}
+
+cartoucheSlot.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1 || Date.now() < sheetLockedUntil) { sheet = null; return; }
+  const touch = event.touches[0];
+  sheet = { x: touch.clientX, y: touch.clientY, drag: null, v: 0, lastY: touch.clientY, lastT: event.timeStamp, dead: false };
+}, { passive: true });
+
+cartoucheSlot.addEventListener("touchmove", (event) => {
+  if (!sheet || sheet.dead) return;
+  const touch = event.touches[0];
+  const dy = touch.clientY - sheet.y;
+  const dx = touch.clientX - sheet.x;
+  if (!sheet.drag) {
+    if (Math.abs(dy) < SHEET_START_PX && Math.abs(dx) < SHEET_START_PX) return;
+    const drag = Math.abs(dx) > Math.abs(dy) ? null : beginSheetDrag(dy);
+    if (!drag) { sheet.dead = true; return; } // geste horizontal, ou le texte doit défiler : on laisse faire
+    sheet.drag = drag;
+  }
+  if (event.cancelable) event.preventDefault(); // la page ne défile pas pendant que le bandeau suit le doigt
+  const dt = event.timeStamp - sheet.lastT;
+  if (dt > 0) sheet.v = (touch.clientY - sheet.lastY) / dt;
+  sheet.lastY = touch.clientY;
+  sheet.lastT = event.timeStamp;
+  sheet.drag.h = clamp(sheet.drag.h0 - dy, sheet.drag.lo, sheet.drag.hi);
+  renderSheet(sheet.drag);
+}, { passive: false });
+
+cartoucheSlot.addEventListener("touchend", endSheetDrag, { passive: true });
+cartoucheSlot.addEventListener("touchcancel", endSheetDrag, { passive: true });
 
 ctaInterest.addEventListener("click", openRequestModal);
 reservationForm.addEventListener("submit", submitReservation);

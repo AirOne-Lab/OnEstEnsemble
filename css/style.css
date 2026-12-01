@@ -2,6 +2,7 @@
   --volet-duree: 0.38s;
   --volet-courbe: cubic-bezier(0.22, 0.61, 0.36, 1);
   --lignes-replie: 3;
+  --cartouche-reduit: 4rem; /* hauteur du bandeau réduit (voir aussi le bloc téléphone) */
   --bg: #fafaf8;
   --text: #1a1a1a;
   --muted: #6b6b6b;
@@ -338,7 +339,7 @@ body {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.4); /* numéro et compteur : un gris foncé, discret sur le noir */
 }
 
 .overlay-close {
@@ -1227,7 +1228,36 @@ body {
 }
 
 .overlay-cartouche-slot.is-minimized {
-  --cartouche-hauteur: 4rem;
+  --cartouche-hauteur: var(--cartouche-reduit);
+}
+
+/* Pendant que le doigt tire le bandeau : il suit sans animation et sans barre de défilement
+   (sauf l'apparition en fondu des tirages disponibles). */
+.overlay-cartouche-slot.is-dragging,
+.overlay-cartouche-slot.is-dragging *:not(.overlay-availability) {
+  transition: none !important;
+}
+
+/* Texte coupé : la dernière ligne s'estompe, pour montrer qu'il y en a davantage. */
+#overlay-description.is-collapsed.is-truncated {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+/* Premier affichage sur téléphone : le bandeau se soulève un instant, comme pour inviter à le tirer. */
+@keyframes sheet-nudge {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-16px); }
+  55% { transform: translateY(-3px); }
+  75% { transform: translateY(-9px); }
+}
+
+.overlay-cartouche.is-hinting {
+  animation: sheet-nudge 1s ease-in-out;
+}
+
+.overlay-cartouche-slot.is-dragging .overlay-cartouche {
+  overflow: hidden;
 }
 
 .overlay-cartouche.is-minimized {
@@ -1306,8 +1336,38 @@ body {
 }
 
 @media (max-width: 767px) {
+  :root {
+    --cartouche-reduit: 3.4rem; /* réduit : le titre seul, toute la place à la photo */
+  }
+
   .overlay-cartouche-slot {
     --cartouche-hauteur: 14rem;
+  }
+
+  /* Réduit : le titre seul, sans « Commander ». */
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    display: none;
+  }
+
+  /* Texte long : les tirages disponibles n'apparaissent qu'une fois le bandeau déplié en grand. */
+  .overlay-cartouche.can-expand:not(.is-expanded) .overlay-availability {
+    max-height: 0;
+    opacity: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .overlay-footer-right .cta {
+    margin-left: auto;
+  }
+
+  /* Pas de « Lire la suite » : le texte qui s'estompe et la poignée invitent à tirer le bandeau (ou à toucher le texte). */
+  .description-toggle {
+    display: none;
+  }
+
+  #overlay-description.is-collapsed.is-truncated {
+    cursor: pointer;
   }
 
   .overlay-cartouche {
@@ -1425,5 +1485,45 @@ body {
 
   #request-modal.is-open .modal-content {
     transform: translateX(0);
+  }
+}
+
+/* ---------- Téléphone en paysage : le bandeau est réduit par défaut (voir app.js), le titre seul, la photo prend la hauteur ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --cartouche-reduit: 3.4rem;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    display: none;
+  }
+
+  /* L'emplacement garde la hauteur du bandeau réduit : le texte monte PAR-DESSUS la photo, qui ne change jamais de taille. */
+  .overlay-cartouche-slot {
+    --cartouche-hauteur: var(--cartouche-reduit);
+  }
+
+  .overlay-cartouche.is-expanded {
+    max-height: 80vh;
+  }
+
+  /* Numéro et croix passent par-dessus la photo (dans les coins) : toute la hauteur revient à l'image. */
+  .overlay-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 7;
+    padding: 0.35rem 0.75rem;
+    pointer-events: none;
+  }
+
+  .overlay-close {
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .overlay-stage {
+    padding: 0.35rem 3.25rem 0.5rem;
   }
 }
