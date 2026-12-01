@@ -1244,18 +1244,6 @@ body {
   mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
 }
 
-/* Premier affichage sur téléphone : le bandeau se soulève un instant, comme pour inviter à le tirer. */
-@keyframes sheet-nudge {
-  0%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-16px); }
-  55% { transform: translateY(-3px); }
-  75% { transform: translateY(-9px); }
-}
-
-.overlay-cartouche.is-hinting {
-  animation: sheet-nudge 1s ease-in-out;
-}
-
 .overlay-cartouche-slot.is-dragging .overlay-cartouche {
   overflow: hidden;
 }

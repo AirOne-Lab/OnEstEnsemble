@@ -444,7 +444,6 @@ function openDetail(index) {
   renderDetail(photo);
   syncLandscapeSheet();
   preloadNeighbours(index);
-  hintSheetOnce();
 
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => overlay.classList.add("is-open"));
@@ -825,19 +824,6 @@ overlayDescription.addEventListener("click", (event) => {
   if (overlayDescription.classList.contains("is-collapsed") && !descriptionToggle.hidden) setExpanded(true);
 });
 
-// Première fiche ouverte sur téléphone : le bandeau se soulève un instant pour montrer qu'il se tire vers le haut.
-let sheetHintShown = false;
-function hintSheetOnce() {
-  if (sheetHintShown || !window.matchMedia("(max-width: 767px)").matches) return;
-  if (descriptionToggle.hidden) return; // texte court : rien à déplier
-  sheetHintShown = true;
-  setTimeout(() => {
-    const idle = !overlay.hidden && !overlayCartouche.classList.contains("is-minimized")
-      && !overlayCartouche.classList.contains("is-expanded") && !cartoucheSlot.classList.contains("is-dragging");
-    if (idle) overlayCartouche.classList.add("is-hinting");
-  }, 700);
-}
-overlayCartouche.addEventListener("animationend", () => overlayCartouche.classList.remove("is-hinting"));
 
 // Geste vertical sur le bandeau : il suit le doigt entre deux crans voisins (réduit ↔ normal ↔ texte complet),
 // puis s'aimante au cran le plus proche (ou au suivant si le geste est vif).
