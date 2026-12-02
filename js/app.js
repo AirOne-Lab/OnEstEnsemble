@@ -1113,24 +1113,37 @@ if (new URLSearchParams(location.search).has("debug")) {
   const box = document.createElement("pre");
   box.style.cssText = "position:fixed;left:4px;top:4px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#7CFC00;background:rgba(0,0,0,.85);pointer-events:none;max-width:92vw;white-space:pre-wrap";
   document.body.appendChild(box);
-  const log = { starts: 0, moves: 0, ends: 0, cancels: 0, scrolls: 0, target: "-", touchAction: "-" };
+  const log = { starts: 0, moves: 0, ends: 0, cancels: 0, scrolls: 0, target: "-", touchAction: "-", touchPath: "-", scrollWho: "-", scrollsAnywhere: 0, touchesAnywhere: 0 };
+  // Chemin d'un élément : « p < div#overlay-description < div.cartouche-more < … » (4 niveaux)
+  const path = (el) => {
+    const parts = [];
+    for (let i = 0; el && i < 4; i++, el = el.parentElement) {
+      const cls = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "";
+      parts.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + cls);
+    }
+    return parts.join(" < ");
+  };
   const paint = () => {
     const c = overlayCartouche;
+    const ouvert = !overlay.hidden;
     const suivi = sheet ? (sheet.dead ? "ignoré" : sheet.drag ? "tire" : "attend") : "non";
-    box.textContent = `état ${c.className.replace("overlay-footer overlay-cartouche", "").trim() || "normal"}\n`
+    box.textContent = (ouvert ? "" : ">> OUVRIR UNE PHOTO PUIS FAIRE LE GESTE <<\n")
+      + `état ${c.className.replace("overlay-footer overlay-cartouche", "").trim() || "normal"}\n`
       + `scrollTop ${Math.round(c.scrollTop)} / ${Math.round(c.scrollHeight - c.clientHeight)}\n`
-      + `touch start ${log.starts} move ${log.moves} end ${log.ends} cancel ${log.cancels}\n`
-      + `scroll ${log.scrolls}\ncible ${log.target}\ntouch-action ${log.touchAction}\nsuivi ${suivi}\n`
+      + `touchers n'importe où: ${log.touchesAnywhere} | sur le bandeau: start ${log.starts} move ${log.moves} end ${log.ends} cancel ${log.cancels}\n`
+      + `dernier toucher: ${log.touchPath}\n`
+      + `touch-action de la cible: ${log.touchAction}\n`
+      + `défilements: bandeau ${log.scrolls}, partout ${log.scrollsAnywhere} (dernier: ${log.scrollWho})\n`
+      + `suivi du bandeau: ${suivi}\n`
       + `bandeau: overflow-y ${getComputedStyle(c).overflowY}, touch-action ${getComputedStyle(c).touchAction}, hauteur ${Math.round(c.clientHeight)}\n`
       + `emplacement: ${cartoucheSlot.className.replace("overlay-cartouche-slot", "").trim() || "-"}`;
   };
+  // Écouteurs sur tout le document : montrent AUSSI les gestes qui n'arrivent pas jusqu'au bandeau, et quel élément défile.
+  document.addEventListener("touchstart", (e) => { log.touchesAnywhere++; log.touchPath = path(e.target); log.touchAction = getComputedStyle(e.target).touchAction; paint(); }, { capture: true, passive: true });
+  document.addEventListener("scroll", (e) => { log.scrollsAnywhere++; log.scrollWho = e.target === document ? "document" : path(e.target).split(" < ")[0]; paint(); }, { capture: true, passive: true });
+  setInterval(paint, 700);
   const watch = { capture: true, passive: true };
-  cartoucheSlot.addEventListener("touchstart", (e) => {
-    log.starts++;
-    log.target = `${e.target.tagName.toLowerCase()}${e.target.id ? "#" + e.target.id : ""}`;
-    log.touchAction = getComputedStyle(e.target).touchAction;
-    paint();
-  }, watch);
+  cartoucheSlot.addEventListener("touchstart", () => { log.starts++; paint(); }, watch);
   cartoucheSlot.addEventListener("touchmove", () => { log.moves++; paint(); }, watch);
   cartoucheSlot.addEventListener("touchend", () => { log.ends++; paint(); }, watch);
   cartoucheSlot.addEventListener("touchcancel", () => { log.cancels++; paint(); }, watch);
