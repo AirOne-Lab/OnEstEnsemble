@@ -1587,7 +1587,7 @@ body {
      (dépliée, un fondu estompe le texte qui passe dessous). */
   .overlay-cartouche:not(.is-minimized) .overlay-footer-right {
     align-self: stretch; /* le bandeau aligne ses enfants à gauche : sans cela la bande ne ferait que la largeur de son contenu */
-    align-items: center;
+    align-items: flex-end; /* « Commander » collé en bas : il ne bouge pas quand les tirages apparaissent (bande plus haute) */
     width: auto;
     margin: auto -1.25rem 0; /* collée en bas même si le texte est court */
     padding: 0.75rem 1.25rem max(0.9rem, env(safe-area-inset-bottom));
