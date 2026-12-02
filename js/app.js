@@ -502,6 +502,18 @@ const essaiBarre = new URLSearchParams(location.search).has("essai");
 let pageLibre = false;
 let savedScroll = 0;
 
+// ?essai : sur iOS, un défilement qui commence alors que le texte est tout en haut ou tout en bas est passé à la PAGE
+// derrière (« chaînage » du défilement) : on perdait le texte en cours de lecture. Astuce connue : on ne laisse jamais le
+// texte pile en butée au moment où le doigt se pose (1 px d'écart) ; le geste reste alors dans le texte jusqu'au bout.
+if (essaiBarre) {
+  overlayMore.addEventListener("touchstart", () => {
+    const max = overlayMore.scrollHeight - overlayMore.clientHeight;
+    if (max <= 2) return; // texte qui tient en entier : rien à défiler ici, le geste va à la page (la barre se replie)
+    if (overlayMore.scrollTop <= 0) overlayMore.scrollTop = 1;
+    else if (overlayMore.scrollTop >= max - 1) overlayMore.scrollTop = max - 1;
+  }, { passive: true });
+}
+
 function lockPage() {
   if (pageLibre) return;
   if (essaiBarre && window.matchMedia("(pointer: coarse)").matches) {
