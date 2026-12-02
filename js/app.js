@@ -507,6 +507,7 @@ function openDetail(index) {
   // La fiche est affichée AVANT d'être remplie : le texte peut alors être mesuré tout de suite
   // (bouton « Lire la suite » si la description est coupée).
   overlay.hidden = false;
+  document.documentElement.classList.add("fiche-ouverte"); // fond de page sombre derrière la barre translucide de Safari
   renderDetail(photo);
   syncLandscapeSheet();
   preloadNeighbours(index);
@@ -526,6 +527,7 @@ function closeDetail() {
   currentIndex = -1;
   setTimeout(() => {
     overlay.hidden = true;
+    if (currentIndex === -1) document.documentElement.classList.remove("fiche-ouverte"); // (pas si une autre fiche vient de s'ouvrir)
   }, OVERLAY_TRANSITION_MS);
 }
 

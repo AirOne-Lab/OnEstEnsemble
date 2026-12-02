@@ -24,6 +24,13 @@
   display: none !important;
 }
 
+/* Fiche photo ouverte : la page derrière devient sombre. Sur iPhone, la barre de Safari est translucide et la fiche
+   s'arrête au-dessus d'elle : sans cela, on voyait la galerie claire en bande grise sous la fiche. */
+html.fiche-ouverte,
+html.fiche-ouverte body {
+  background: var(--overlay-bg);
+}
+
 body {
   margin: 0;
   background: var(--bg);
