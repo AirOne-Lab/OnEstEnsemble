@@ -494,46 +494,6 @@ function syncLandscapeSheet() {
 }
 landscapePhone.addEventListener("change", () => { if (!overlay.hidden) syncLandscapeSheet(); });
 
-// Page derrière la fiche. Ordinateur : défilement bloqué. Écran tactile : on laisse la page défiler sous la fiche (qui est
-// en position fixe, donc ne bouge pas) : un glissement vertical sur la photo fait alors replier la barre d'outils de Safari,
-// qui ne se replie que si la PAGE défile. On garde la galerie au milieu de sa longueur pendant l'ouverture (pas de
-// « tirer pour actualiser » en haut de page) et on rétablit la position exacte à la fermeture.
-let pageLocked = false;
-let savedScroll = 0;
-let recenterTimer = null;
-const touchScreen = () => window.matchMedia("(pointer: coarse)").matches;
-
-function recenterPage() {
-  clearTimeout(recenterTimer);
-  recenterTimer = setTimeout(() => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (max > 0 && (window.scrollY < 600 || window.scrollY > max - 600)) window.scrollTo(0, Math.round(max / 2));
-  }, 250);
-}
-
-function lockPage() {
-  if (pageLocked) return;
-  pageLocked = true;
-  savedScroll = window.scrollY;
-  if (!touchScreen()) { document.body.style.overflow = "hidden"; return; }
-  // après le fondu d'ouverture : la galerie ne saute pas sous la fiche encore translucide
-  setTimeout(() => {
-    if (!pageLocked) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (max > 0) window.scrollTo(0, Math.round(max / 2));
-    window.addEventListener("scroll", recenterPage, { passive: true });
-  }, OVERLAY_TRANSITION_MS + 50);
-}
-
-function unlockPage() {
-  if (!pageLocked) return;
-  pageLocked = false;
-  clearTimeout(recenterTimer);
-  window.removeEventListener("scroll", recenterPage);
-  document.body.style.overflow = "";
-  window.scrollTo(0, savedScroll); // la galerie est déjà à sa place quand la fiche s'efface
-}
-
 function openDetail(index) {
   currentIndex = index;
   const photo = visiblePhotos[index];
@@ -551,7 +511,7 @@ function openDetail(index) {
   syncLandscapeSheet();
   preloadNeighbours(index);
 
-  lockPage();
+  document.body.style.overflow = "hidden";
   requestAnimationFrame(() => overlay.classList.add("is-open"));
 }
 
@@ -562,7 +522,7 @@ function closeDetail() {
   overlayImage.classList.remove("is-entering");
   overlayCartouche.classList.remove("is-changing");
   overlay.classList.remove("is-open", "is-immersive");
-  unlockPage();
+  document.body.style.overflow = "";
   currentIndex = -1;
   setTimeout(() => {
     overlay.hidden = true;
