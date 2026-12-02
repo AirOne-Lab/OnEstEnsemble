@@ -1143,8 +1143,21 @@ if (new URLSearchParams(location.search).has("debug")) {
       + `défilements: bandeau ${log.scrolls}, partout ${log.scrollsAnywhere} (dernier: ${log.scrollWho})\n`
       + `suivi du bandeau: ${suivi}\n`
       + `bandeau: overflow-y ${getComputedStyle(c).overflowY}, touch-action ${getComputedStyle(c).touchAction}, hauteur ${Math.round(c.clientHeight)}\n`
-      + `emplacement: ${cartoucheSlot.className.replace("overlay-cartouche-slot", "").trim() || "-"}`;
+      + `emplacement: ${cartoucheSlot.className.replace("overlay-cartouche-slot", "").trim() || "-"}\n`
+      + viewportInfo();
   };
+  // Mesures de la fenêtre : pour comprendre une bande qui apparaît sous la fiche (barre de Safari qui change de taille).
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  const viewportInfo = () => {
+    const vv = window.visualViewport;
+    const rb = (el) => Math.round(el.getBoundingClientRect().bottom);
+    return `fenêtre: innerHeight ${window.innerHeight}, visualViewport ${vv ? Math.round(vv.height) : "-"}, html ${document.documentElement.clientHeight}\n`
+      + `bas de la fiche ${rb(overlay)} | du bandeau ${rb(overlayCartouche)} | de l'emplacement ${rb(cartoucheSlot)}\n`
+      + `zone de sécurité bas ${Math.round(probe.getBoundingClientRect().height)}, scrollY ${Math.round(window.scrollY)}`;
+  };
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => paint());
   // Écouteurs sur tout le document : montrent AUSSI les gestes qui n'arrivent pas jusqu'au bandeau, et quel élément défile.
   document.addEventListener("touchstart", (e) => { log.touchesAnywhere++; log.touchPath = path(e.target); log.touchAction = getComputedStyle(e.target).touchAction; paint(); }, { capture: true, passive: true });
   document.addEventListener("scroll", (e) => { log.scrollsAnywhere++; log.scrollWho = e.target === document ? "document" : path(e.target).split(" < ")[0]; paint(); }, { capture: true, passive: true });
