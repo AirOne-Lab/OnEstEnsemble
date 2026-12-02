@@ -506,7 +506,7 @@ body {
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.85);
   max-width: 72rem; /* le texte occupe toute la largeur disponible du bandeau, plafonné sur très grand écran */
-  line-height: 1.38;
+  line-height: var(--interligne, 1.38);
 }
 
 #overlay-description p {
@@ -526,7 +526,7 @@ body {
    pour ne jamais écraser la photo. */
 /* Replié : N lignes (--lignes-replie). Coupure par hauteur : elle s'anime en douceur avec le volet. */
 #overlay-description.is-collapsed {
-  max-height: calc(var(--lignes-replie) * 1.38em);
+  max-height: calc(var(--lignes-replie) * var(--interligne, 1.38) * 1em);
   overflow: hidden;
 }
 
@@ -1403,6 +1403,12 @@ body {
 
   #overlay-description.is-collapsed {
     --lignes-replie: 2;
+  }
+
+  /* Taille de texte des réseaux sociaux (légende Instagram) : 14 px, interligne 18 px. */
+  #overlay-description {
+    font-size: 0.875rem;
+    --interligne: 1.286;
   }
 
   .availability-list li {
