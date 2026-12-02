@@ -1254,12 +1254,19 @@ body {
 
 /* Le doigt appartient au bandeau : sur iPhone, Safari ne doit pas prendre le geste pour un défilement de la page
    (sinon il l'annule en cours de route et le bandeau retombe). Texte déplié : il défile, sauf sur la poignée et le titre. */
-.overlay-cartouche {
+.overlay-cartouche,
+.overlay-cartouche * {
   touch-action: none;
 }
 
-.overlay-cartouche.is-expanded {
-  touch-action: pan-y;
+.overlay-cartouche.is-expanded,
+.overlay-cartouche.is-expanded * {
+  touch-action: pan-y; /* posé sur chaque élément : le texte défile au doigt, quel que soit l'élément touché */
+}
+
+.overlay-cartouche {
+  overscroll-behavior: contain; /* en bout de texte, le défilement ne passe pas à la page derrière */
+  -webkit-overflow-scrolling: touch;
 }
 
 .overlay-cartouche.is-expanded .cartouche-handle,
@@ -1457,6 +1464,8 @@ body {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
+  /* L'ombre au-dessus de la bande n'apparaît que s'il reste du texte à faire défiler (classe has-more, voir app.js),
+     et une ligne de respiration sous le texte l'empêche de finir sous cette ombre. */
   .overlay-cartouche.is-expanded .overlay-footer-right::before {
     content: "";
     position: absolute;
@@ -1465,7 +1474,17 @@ body {
     bottom: 100%;
     height: 1.6rem;
     background: linear-gradient(to bottom, rgba(20, 20, 20, 0), #141414);
+    opacity: 0;
+    transition: opacity 0.2s ease;
     pointer-events: none;
+  }
+
+  .overlay-cartouche.is-expanded.has-more .overlay-footer-right::before {
+    opacity: 1;
+  }
+
+  .overlay-cartouche.is-expanded .cartouche-more {
+    padding-bottom: 1.5rem;
   }
 
   .overlay-arrow {

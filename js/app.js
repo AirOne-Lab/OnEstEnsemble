@@ -331,7 +331,7 @@ function collapseDescription() {
   overlayDescription.style.maxHeight = "";
   overlayDescription.classList.remove("is-animating");
   overlayDescription.classList.add("is-collapsed");
-  overlayCartouche.classList.remove("is-expanded", "is-closing");
+  overlayCartouche.classList.remove("is-expanded", "is-closing", "has-more");
   overlayCartouche.scrollTop = 0;
   descriptionToggle.hidden = true;
   descriptionToggle.textContent = "Lire la suite";
@@ -388,6 +388,15 @@ function refreshDescriptionToggle() {
   descriptionToggle.hidden = !truncated;
   overlayDescription.classList.toggle("is-truncated", truncated); // la dernière ligne s'estompe
 }
+
+// Texte déplié : l'ombre au-dessus de la bande de commande ne s'affiche que s'il reste du texte à faire défiler.
+function updateScrollHint() {
+  const more = overlayCartouche.classList.contains("is-expanded")
+    && overlayCartouche.scrollHeight - overlayCartouche.scrollTop - overlayCartouche.clientHeight > 4;
+  overlayCartouche.classList.toggle("has-more", more);
+}
+overlayCartouche.addEventListener("scroll", updateScrollHint, { passive: true });
+if ("ResizeObserver" in window) new ResizeObserver(updateScrollHint).observe(overlayCartouche);
 
 window.addEventListener("resize", () => {
   // La hauteur du volet est calculée pour la taille d'écran de l'ouverture : on le referme proprement.
