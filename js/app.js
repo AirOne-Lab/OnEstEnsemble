@@ -328,6 +328,7 @@ function collapseDescription() {
   shiftPhoto(0);
   clearTimeout(collapseTimer);
   overlayCartouche.style.height = "";
+  overlayCartouche.style.maxHeight = "";
   overlayDescription.style.maxHeight = "";
   overlayDescription.classList.remove("is-animating");
   overlayDescription.classList.add("is-collapsed");
@@ -918,14 +919,21 @@ function prepareHighDrag(fromNormal, landscape = false) {
   }
   overlayDescription.classList.remove("is-collapsed");
   overlayCartouche.classList.add("is-expanded");
+  overlayCartouche.style.maxHeight = "none";
   overlayCartouche.style.height = "auto";
-  let hi = overlayCartouche.offsetHeight; // hauteur naturelle du bandeau déplié (texte entier, tirages), plafonnée par le css
+  const natural = overlayCartouche.offsetHeight; // hauteur naturelle du bandeau déplié : texte entier, tirages
+  // Un texte qui dépasse de peu le plafond habituel (62 % de l'écran) s'affiche en entier plutôt que de défiler
+  // sur quelques pixels ; au-delà de 80 % de l'écran, le bandeau reste plafonné et le texte défile.
+  const cap = window.innerHeight * 0.62;
+  let hi = natural <= window.innerHeight * 0.8 ? natural : cap;
+  overlayCartouche.style.maxHeight = hi > cap ? `${hi}px` : "";
   if (!overlayAvailability.hidden) hi = Math.max(hi, lo + 48); // texte court : le bandeau monte tout de même pour montrer les tirages
   overlayCartouche.style.height = `${lo}px`;
   if (hi <= lo + 4) { // rien de plus à révéler
     overlayDescription.classList.add("is-collapsed");
     overlayCartouche.classList.remove("is-expanded");
     overlayCartouche.style.height = "";
+    overlayCartouche.style.maxHeight = "";
     cartoucheSlot.classList.remove("is-dragging");
     imageWrap.style.transition = "";
     return null;
