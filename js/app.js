@@ -1120,7 +1120,9 @@ if (new URLSearchParams(location.search).has("debug")) {
     box.textContent = `état ${c.className.replace("overlay-footer overlay-cartouche", "").trim() || "normal"}\n`
       + `scrollTop ${Math.round(c.scrollTop)} / ${Math.round(c.scrollHeight - c.clientHeight)}\n`
       + `touch start ${log.starts} move ${log.moves} end ${log.ends} cancel ${log.cancels}\n`
-      + `scroll ${log.scrolls}\ncible ${log.target}\ntouch-action ${log.touchAction}\nsuivi ${suivi}`;
+      + `scroll ${log.scrolls}\ncible ${log.target}\ntouch-action ${log.touchAction}\nsuivi ${suivi}\n`
+      + `bandeau: overflow-y ${getComputedStyle(c).overflowY}, touch-action ${getComputedStyle(c).touchAction}, hauteur ${Math.round(c.clientHeight)}\n`
+      + `emplacement: ${cartoucheSlot.className.replace("overlay-cartouche-slot", "").trim() || "-"}`;
   };
   const watch = { capture: true, passive: true };
   cartoucheSlot.addEventListener("touchstart", (e) => {

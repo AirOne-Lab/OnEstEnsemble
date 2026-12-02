@@ -1293,8 +1293,14 @@ body {
   mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
 }
 
+/* Pendant le geste, on masque seulement la barre de défilement : le bandeau garde overflow-y: auto en permanence
+   (le faire passer de « hidden » à « auto » après un geste pouvait bloquer le défilement du texte sur iOS). */
 .overlay-cartouche-slot.is-dragging .overlay-cartouche {
-  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.overlay-cartouche-slot.is-dragging .overlay-cartouche::-webkit-scrollbar {
+  display: none;
 }
 
 /* Le doigt appartient au bandeau : sur iPhone, Safari ne doit pas prendre le geste pour un défilement de la page
