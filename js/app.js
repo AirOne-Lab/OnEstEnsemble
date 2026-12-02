@@ -13,6 +13,7 @@ const overlayMeta = document.getElementById("overlay-meta");
 const overlayDescription = document.getElementById("overlay-description");
 const descriptionToggle = document.getElementById("overlay-description-toggle");
 const overlayCartouche = document.querySelector(".overlay-cartouche");
+const overlayMore = document.querySelector(".cartouche-more"); // déplié : c'est lui qui défile (lieu, texte)
 const cartoucheSlot = document.getElementById("overlay-cartouche-slot");
 const cartoucheHandle = document.getElementById("cartouche-handle");
 const overlayAvailability = document.getElementById("overlay-availability");
@@ -361,6 +362,7 @@ function collapseDescription() {
   overlayDescription.classList.add("is-collapsed");
   overlayCartouche.classList.remove("is-expanded", "is-closing", "has-more");
   overlayCartouche.scrollTop = 0;
+  overlayMore.scrollTop = 0;
   descriptionToggle.hidden = true;
   descriptionToggle.textContent = "Lire la suite";
   descriptionToggle.setAttribute("aria-expanded", "false");
@@ -401,7 +403,7 @@ function collapseVoletAnimated(onDone) {
   void overlayDescription.offsetHeight;
   overlayDescription.style.maxHeight = `${collapsedLines() * lineHeightPx(overlayDescription)}px`;
   overlayCartouche.style.height = `${cartoucheSlot.offsetHeight}px`;
-  overlayCartouche.scrollTo({ top: 0, behavior: "smooth" });
+  overlayMore.scrollTo({ top: 0, behavior: "smooth" });
   collapseTimer = setTimeout(() => {
     collapseDescription();
     if (onDone) onDone();
@@ -420,11 +422,15 @@ function refreshDescriptionToggle() {
 // Texte déplié : l'ombre au-dessus de la bande de commande ne s'affiche que s'il reste du texte à faire défiler.
 function updateScrollHint() {
   const more = overlayCartouche.classList.contains("is-expanded")
-    && overlayCartouche.scrollHeight - overlayCartouche.scrollTop - overlayCartouche.clientHeight > 4;
+    && overlayMore.scrollHeight - overlayMore.scrollTop - overlayMore.clientHeight > 4;
   overlayCartouche.classList.toggle("has-more", more);
 }
-overlayCartouche.addEventListener("scroll", updateScrollHint, { passive: true });
-if ("ResizeObserver" in window) new ResizeObserver(updateScrollHint).observe(overlayCartouche);
+overlayMore.addEventListener("scroll", updateScrollHint, { passive: true });
+if ("ResizeObserver" in window) {
+  const hintObserver = new ResizeObserver(updateScrollHint);
+  hintObserver.observe(overlayCartouche);
+  hintObserver.observe(overlayMore);
+}
 
 window.addEventListener("resize", () => {
   // La hauteur du volet est calculée pour la taille d'écran de l'ouverture : on le referme proprement.
@@ -891,10 +897,9 @@ descriptionToggle.addEventListener("click", () => {
   else setExpanded(overlayDescription.classList.contains("is-collapsed"));
 });
 
-// Téléphone : pas de « Lire la suite » ; toucher le texte qui s'estompe le déplie.
-overlayDescription.addEventListener("click", (event) => {
-  if (event.target.closest("a")) return;
-  if (!window.matchMedia("(max-width: 767px)").matches) return;
+// Écran tactile : pas de « Lire la suite » ; toucher le texte qui s'estompe le déplie. Le toucher arrive sur le calque
+// transparent posé sur le texte replié (voir .text-drag-layer en css ; absent sur ordinateur et une fois déplié).
+document.getElementById("text-drag-layer").addEventListener("click", () => {
   if (!overlayDescription.classList.contains("is-collapsed") || descriptionToggle.hidden) return;
   if (Date.now() < sheetLockedUntil) return;
   const drag = prepareHighDrag(true); // même mécanique que le geste : texte entier, tirages, photo qui monte
@@ -1003,7 +1008,7 @@ function beginSheetDrag(dy, fromStrip = false) {
   const minimized = overlayCartouche.classList.contains("is-minimized");
   const expanded = overlayCartouche.classList.contains("is-expanded");
   const up = dy < 0;
-  const canCollapse = !up && (fromStrip || overlayCartouche.scrollTop <= 0);
+  const canCollapse = !up && (fromStrip || overlayMore.scrollTop <= 0);
   if (landscapePhone.matches) {
     if (minimized) return up ? prepareLandscapeDrag() : null;
     if (expanded) return canCollapse ? prepareHighDrag(false, true) : null;
@@ -1077,7 +1082,7 @@ function endSheetDrag() {
 // ni annulation) tant que le doigt est posé sur le texte. Le bandeau se tire par la poignée, le titre, le lieu et la bande de commande.
 cartoucheSlot.addEventListener("touchstart", (event) => {
   if (event.touches.length !== 1 || Date.now() < sheetLockedUntil) { sheet = null; return; }
-  if (overlayCartouche.classList.contains("is-expanded") && event.target.closest("#overlay-description")) { sheet = null; return; }
+  if (overlayCartouche.classList.contains("is-expanded") && event.target.closest(".cartouche-more")) { sheet = null; return; }
   const touch = event.touches[0];
   sheet = { x: touch.clientX, y: touch.clientY, drag: null, v: 0, lastY: touch.clientY, lastT: event.timeStamp, dead: false,
     strip: Boolean(event.target.closest(".overlay-footer-right")) };
@@ -1129,7 +1134,7 @@ if (new URLSearchParams(location.search).has("debug")) {
     const suivi = sheet ? (sheet.dead ? "ignoré" : sheet.drag ? "tire" : "attend") : "non";
     box.textContent = (ouvert ? "" : ">> OUVRIR UNE PHOTO PUIS FAIRE LE GESTE <<\n")
       + `état ${c.className.replace("overlay-footer overlay-cartouche", "").trim() || "normal"}\n`
-      + `scrollTop ${Math.round(c.scrollTop)} / ${Math.round(c.scrollHeight - c.clientHeight)}\n`
+      + `texte (défile) : scrollTop ${Math.round(overlayMore.scrollTop)} / ${Math.round(overlayMore.scrollHeight - overlayMore.clientHeight)}, overflow-y ${getComputedStyle(overlayMore).overflowY}, touch-action ${getComputedStyle(overlayMore).touchAction}\n`
       + `touchers n'importe où: ${log.touchesAnywhere} | sur le bandeau: start ${log.starts} move ${log.moves} end ${log.ends} cancel ${log.cancels}\n`
       + `dernier toucher: ${log.touchPath}\n`
       + `touch-action de la cible: ${log.touchAction}\n`
@@ -1147,7 +1152,7 @@ if (new URLSearchParams(location.search).has("debug")) {
   cartoucheSlot.addEventListener("touchmove", () => { log.moves++; paint(); }, watch);
   cartoucheSlot.addEventListener("touchend", () => { log.ends++; paint(); }, watch);
   cartoucheSlot.addEventListener("touchcancel", () => { log.cancels++; paint(); }, watch);
-  overlayCartouche.addEventListener("scroll", () => { log.scrolls++; paint(); }, { passive: true });
+  overlayMore.addEventListener("scroll", () => { log.scrolls++; paint(); }, { passive: true });
   paint();
 }
 

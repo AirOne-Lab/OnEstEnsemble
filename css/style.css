@@ -560,11 +560,6 @@ body {
   box-shadow: 0 -24px 48px rgba(0, 0, 0, 0);
 }
 
-/* Volet déplié : aucun plafond sur le texte, sinon les longs récits sont coupés sur téléphone (le volet défile). */
-.overlay-cartouche.is-expanded .cartouche-more {
-  max-height: none;
-  overflow: visible; /* plus de conteneur « masqué » entre le doigt et le bandeau qui défile (voir touch-action plus bas) */
-}
 
 .description-toggle {
   margin: 0.3rem 0 0;
@@ -1296,43 +1291,69 @@ body {
 
 /* Pendant le geste, on masque seulement la barre de défilement : le bandeau garde overflow-y: auto en permanence
    (le faire passer de « hidden » à « auto » après un geste pouvait bloquer le défilement du texte sur iOS). */
-.overlay-cartouche-slot.is-dragging .overlay-cartouche {
+.overlay-cartouche-slot.is-dragging .overlay-cartouche,
+.overlay-cartouche-slot.is-dragging .cartouche-more {
   scrollbar-width: none;
 }
 
-.overlay-cartouche-slot.is-dragging .overlay-cartouche::-webkit-scrollbar {
+.overlay-cartouche-slot.is-dragging .overlay-cartouche::-webkit-scrollbar,
+.overlay-cartouche-slot.is-dragging .cartouche-more::-webkit-scrollbar {
   display: none;
 }
 
-/* Le doigt appartient au bandeau : sur iPhone, Safari ne doit pas prendre le geste pour un défilement de la page
-   (sinon il l'annule en cours de route et le bandeau retombe). Texte déplié : il défile, sauf sur la poignée et le titre. */
-.overlay-cartouche,
-.overlay-cartouche * {
+/* RÈGLES TACTILES CONSTANTES : aucune ne change quand le bandeau se déplie ou se replie.
+   Sur iPhone, changer touch-action sur le texte au moment du dépliage laissait le défilement bloqué : il ne marchait que
+   si le doigt touchait la marge du bandeau, jamais le texte. Le texte n'a donc AUCUNE règle tactile (défilement natif) ;
+   seules les zones qui tirent le bandeau sont « none », en permanence : poignée, titre, bande de commande et calque posé
+   sur le texte replié. */
+.cartouche-handle,
+#overlay-title,
+.overlay-footer-right,
+.overlay-footer-right *,
+.text-drag-layer {
   touch-action: none;
 }
 
-/* Déplié : seul le bandeau (qui défile) est « pan-y » ; le texte à l'intérieur reste en « auto » pour que le défilement
-   remonte jusqu'au bandeau. Un bloc intermédiaire en pan-y (ou en overflow: hidden) absorbait le geste sur iPhone :
-   le texte ne défilait que si le doigt touchait la marge du bandeau, à droite ou à gauche. */
+/* Texte replié, sur écran tactile : un calque transparent couvre le texte (tirer le bandeau, toucher pour déplier).
+   Déplié, il disparaît : le texte défile directement sous le doigt, sans calque ni écouteur entre les deux. */
+.text-drag-layer {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .cartouche-more {
+    position: relative;
+  }
+
+  .overlay-cartouche:not(.is-expanded) .text-drag-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    cursor: pointer;
+  }
+}
+
+/* Déplié : le texte défile dans SON conteneur (.cartouche-more) ; le bandeau ne défile plus. La poignée et le titre en
+   haut, la bande de commande en bas, restent fixes. C'est la structure habituelle d'un volet, que iOS gère sans surprise. */
 .overlay-cartouche.is-expanded {
-  touch-action: pan-y;
+  overflow: hidden;
 }
 
-.overlay-cartouche.is-expanded * {
-  touch-action: auto;
+.overlay-cartouche.is-expanded .overlay-footer-left {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 0;
 }
 
-.overlay-cartouche {
+.overlay-cartouche.is-expanded .cartouche-more {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
   overscroll-behavior: contain; /* en bout de texte, le défilement ne passe pas à la page derrière */
   -webkit-overflow-scrolling: touch;
-}
-
-.overlay-cartouche.is-expanded .cartouche-handle,
-.overlay-cartouche.is-expanded #overlay-title,
-.overlay-cartouche.is-expanded .overlay-meta,
-.overlay-cartouche.is-expanded .overlay-footer-right,
-.overlay-cartouche.is-expanded .overlay-footer-right * {
-  touch-action: none; /* zones qui tirent le bandeau (jamais de défilement dessus) */
 }
 
 .overlay-cartouche.is-minimized {
