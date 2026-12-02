@@ -494,6 +494,33 @@ function syncLandscapeSheet() {
 }
 landscapePhone.addEventListener("change", () => { if (!overlay.hidden) syncLandscapeSheet(); });
 
+// Page derrière la fiche : bloquée (comportement normal du site).
+// ESSAI, seulement avec ?essai à la fin de l'adresse ET sur écran tactile : la page reste libre de défiler sous la fiche
+// (qui est en position fixe et ne bouge pas). Safari ne replie sa barre d'outils que si la PAGE défile : un glissement
+// vertical sur la photo la réduit. À la fermeture, la galerie retrouve exactement sa position.
+const essaiBarre = new URLSearchParams(location.search).has("essai");
+let pageLibre = false;
+let savedScroll = 0;
+
+function lockPage() {
+  if (pageLibre) return;
+  if (essaiBarre && window.matchMedia("(pointer: coarse)").matches) {
+    pageLibre = true;
+    savedScroll = window.scrollY;
+    // pas tout en haut de la page : un glissement vers le bas n'y déclenche pas « tirer pour actualiser »
+    if (savedScroll < 120) window.scrollTo(0, 120);
+    return;
+  }
+  document.body.style.overflow = "hidden";
+}
+
+function unlockPage() {
+  document.body.style.overflow = "";
+  if (!pageLibre) return;
+  pageLibre = false;
+  window.scrollTo(0, savedScroll);
+}
+
 function openDetail(index) {
   currentIndex = index;
   const photo = visiblePhotos[index];
@@ -512,7 +539,7 @@ function openDetail(index) {
   syncLandscapeSheet();
   preloadNeighbours(index);
 
-  document.body.style.overflow = "hidden";
+  lockPage();
   requestAnimationFrame(() => overlay.classList.add("is-open"));
 }
 
@@ -523,7 +550,7 @@ function closeDetail() {
   overlayImage.classList.remove("is-entering");
   overlayCartouche.classList.remove("is-changing");
   overlay.classList.remove("is-open", "is-immersive");
-  document.body.style.overflow = "";
+  unlockPage();
   currentIndex = -1;
   setTimeout(() => {
     overlay.hidden = true;
