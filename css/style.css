@@ -1405,10 +1405,19 @@ body {
     --lignes-replie: 2;
   }
 
-  /* Taille de texte des réseaux sociaux (légende Instagram) : 14 px, interligne 18 px. */
+  /* Le texte suit le réglage « Taille du texte » de l'iPhone (17 px par défaut), comme les légendes d'Instagram ;
+     les autres navigateurs gardent 14 px (la 2e déclaration est ignorée quand elle n'est pas comprise).
+     Le bandeau s'adapte à la taille choisie (variables --desc-lh et --meta-lh, voir syncTypeMetrics dans app.js). */
   #overlay-description {
     font-size: 0.875rem;
+    font: -apple-system-body;
+    line-height: var(--interligne);
     --interligne: 1.286;
+  }
+
+  .overlay-meta {
+    font-size: 0.75rem;
+    font: -apple-system-caption1;
   }
 
   .availability-list li {
@@ -1579,7 +1588,8 @@ body {
    (titre, lieu, 2 lignes, bande Commander) au lieu de laisser un grand vide sous le texte. */
 @media (max-width: 767px) and (orientation: portrait) {
   .overlay-cartouche-slot:not(.is-minimized) {
-    --cartouche-hauteur: 11.75rem;
+    /* 11,75 rem pour un texte à 14 px / 18 px ; ajouté : 2 lignes de texte et la ligne du lieu quand la taille du texte grandit */
+    --cartouche-hauteur: calc(11.75rem + 2 * (var(--desc-lh, 18px) - 18px) + (var(--meta-lh, 14.4px) - 14.4px));
   }
 }
 

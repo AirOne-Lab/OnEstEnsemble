@@ -323,8 +323,20 @@ function shiftPhoto(sheetHeight) {
   imageWrap.style.transform = shift ? `translateY(${-shift}px)` : "";
 }
 
+// Taille du texte (réglage de l'iPhone) : le bandeau normal est calculé pour 2 lignes de texte et une ligne de lieu
+// (voir --cartouche-hauteur en css) ; on lui donne les interlignes réels.
+const overlayMetaEl = document.getElementById("overlay-meta");
+function syncTypeMetrics() {
+  const root = document.documentElement.style;
+  const descLh = parseFloat(getComputedStyle(overlayDescription).lineHeight);
+  const metaFs = parseFloat(getComputedStyle(overlayMetaEl).fontSize);
+  if (descLh) root.setProperty("--desc-lh", `${descLh}px`);
+  if (metaFs) root.setProperty("--meta-lh", `${metaFs * 1.2}px`);
+}
+
 // Remise à l'état replié, sans animation (changement de photo, redimensionnement, fin de fermeture animée).
 function collapseDescription() {
+  syncTypeMetrics();
   shiftPhoto(0);
   clearTimeout(collapseTimer);
   overlayCartouche.style.height = "";
