@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1282d5aa">
+  <link rel="stylesheet" href="css/style.css?v=7d89357d">
 </head>
 <body>
   <div class="page">
@@ -44,6 +44,11 @@
       <button class="overlay-arrow overlay-arrow-left" id="arrow-prev" aria-label="Photo précédente">&#8249;</button>
       <div class="overlay-image-wrap">
         <img id="overlay-image" src="" alt="">
+        <span class="zoom-hint" id="zoom-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/><path d="M7.8 10.5h5.4"/><path class="zoom-plus" d="M10.5 7.8v5.4"/>
+          </svg>
+        </span>
       </div>
       <button class="overlay-arrow overlay-arrow-right" id="arrow-next" aria-label="Photo suivante">&#8250;</button>
     </div>
@@ -160,6 +165,6 @@
 
   <script src="js/config.js?v=cec151a7"></script>
   <script src="js/reservation-logic.js?v=60452dc8"></script>
-  <script src="js/app.js?v=b24a5df9"></script>
+  <script src="js/app.js?v=07fd35f4"></script>
 </body>
 </html>

@@ -310,6 +310,21 @@ const paragraphsHtml = (text) => String(text || "").split(/\n+/).map((part) => p
 // Téléphone en portrait : quand le bandeau monte, la photo monte aussi pour rester visible au-dessus de lui
 // (elle ne dépasse pas le haut de la zone photo : le numéro et la croix restent à leur place).
 const imageWrap = overlayImage.parentElement;
+
+// Petite loupe au survol de la photo (souris seulement, voir .zoom-hint en css) : collée au coin haut droit de l'image.
+const zoomHint = document.getElementById("zoom-hint");
+function placeZoomHint() {
+  const wrapRect = imageWrap.getBoundingClientRect();
+  const imgRect = overlayImage.getBoundingClientRect();
+  if (!imgRect.width) return;
+  const size = zoomHint.offsetWidth || 34;
+  zoomHint.style.left = `${imgRect.right - wrapRect.left - size - 12}px`;
+  zoomHint.style.top = `${imgRect.top - wrapRect.top + 12}px`;
+}
+overlayImage.addEventListener("mouseenter", placeZoomHint);
+overlayImage.addEventListener("load", placeZoomHint);
+if ("ResizeObserver" in window) new ResizeObserver(placeZoomHint).observe(overlayImage);
+
 function shiftPhoto(sheetHeight) {
   let shift = 0;
   if (sheetHeight > 0 && window.matchMedia("(max-width: 767px)").matches && !landscapePhone.matches) {
@@ -982,17 +997,20 @@ function toggleLandscapeSheet() {
   }
 }
 
-function beginSheetDrag(dy) {
+// fromStrip : le doigt est posé sur la bande de commande, qui ne défile pas : on peut y refermer le bandeau
+// même quand le texte est défilé (poignée et titre ont disparu en haut).
+function beginSheetDrag(dy, fromStrip = false) {
   const minimized = overlayCartouche.classList.contains("is-minimized");
   const expanded = overlayCartouche.classList.contains("is-expanded");
   const up = dy < 0;
+  const canCollapse = !up && (fromStrip || overlayCartouche.scrollTop <= 0);
   if (landscapePhone.matches) {
     if (minimized) return up ? prepareLandscapeDrag() : null;
-    if (expanded) return !up && overlayCartouche.scrollTop <= 0 ? prepareHighDrag(false, true) : null;
+    if (expanded) return canCollapse ? prepareHighDrag(false, true) : null;
     return null;
   }
   if (minimized) return up ? prepareLowDrag(true) : null;
-  if (expanded) return !up && overlayCartouche.scrollTop <= 0 ? prepareHighDrag(false) : null; // sinon le texte défile
+  if (expanded) return canCollapse ? prepareHighDrag(false) : null; // sinon le texte défile
   if (up) return prepareHighDrag(true); // sans rien de plus à révéler (texte court, tirages épuisés), le geste est refusé
   return prepareLowDrag(false);
 }
@@ -1055,10 +1073,14 @@ function endSheetDrag() {
   settleSheet(drag, toHi);
 }
 
+// Le texte déplié défile au doigt par le seul navigateur : aucun traitement du geste ici (ni écouteur bloquant,
+// ni annulation) tant que le doigt est posé sur le texte. Le bandeau se tire par la poignée, le titre, le lieu et la bande de commande.
 cartoucheSlot.addEventListener("touchstart", (event) => {
   if (event.touches.length !== 1 || Date.now() < sheetLockedUntil) { sheet = null; return; }
+  if (overlayCartouche.classList.contains("is-expanded") && event.target.closest("#overlay-description")) { sheet = null; return; }
   const touch = event.touches[0];
-  sheet = { x: touch.clientX, y: touch.clientY, drag: null, v: 0, lastY: touch.clientY, lastT: event.timeStamp, dead: false };
+  sheet = { x: touch.clientX, y: touch.clientY, drag: null, v: 0, lastY: touch.clientY, lastT: event.timeStamp, dead: false,
+    strip: Boolean(event.target.closest(".overlay-footer-right")) };
 }, { passive: true });
 
 cartoucheSlot.addEventListener("touchmove", (event) => {
@@ -1068,21 +1090,51 @@ cartoucheSlot.addEventListener("touchmove", (event) => {
   const dx = touch.clientX - sheet.x;
   if (!sheet.drag) {
     if (Math.abs(dy) < SHEET_START_PX && Math.abs(dx) < SHEET_START_PX) return;
-    const drag = Math.abs(dx) > Math.abs(dy) ? null : beginSheetDrag(dy);
+    const drag = Math.abs(dx) > Math.abs(dy) ? null : beginSheetDrag(dy, sheet.strip);
     if (!drag) { sheet.dead = true; return; } // geste horizontal, ou le texte doit défiler : on laisse faire
     sheet.drag = drag;
   }
-  if (event.cancelable) event.preventDefault(); // la page ne défile pas pendant que le bandeau suit le doigt
+  // Pas de preventDefault : touch-action: none (css) interdit déjà tout défilement sur ces zones, et un écouteur
+  // passif ne retarde jamais le défilement du navigateur.
   const dt = event.timeStamp - sheet.lastT;
   if (dt > 0) sheet.v = (touch.clientY - sheet.lastY) / dt;
   sheet.lastY = touch.clientY;
   sheet.lastT = event.timeStamp;
   sheet.drag.h = clamp(sheet.drag.h0 - dy, sheet.drag.lo, sheet.drag.hi);
   renderSheet(sheet.drag);
-}, { passive: false });
+}, { passive: true });
 
 cartoucheSlot.addEventListener("touchend", endSheetDrag, { passive: true });
 cartoucheSlot.addEventListener("touchcancel", endSheetDrag, { passive: true });
+
+// Diagnostic : ouvrir le site avec ?debug à la fin de l'adresse affiche en haut de l'écran ce que le téléphone reçoit
+// comme gestes sur le bandeau (utile pour comprendre un défilement qui ne répond pas). Rien n'apparaît sans ?debug.
+if (new URLSearchParams(location.search).has("debug")) {
+  const box = document.createElement("pre");
+  box.style.cssText = "position:fixed;left:4px;top:4px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#7CFC00;background:rgba(0,0,0,.85);pointer-events:none;max-width:92vw;white-space:pre-wrap";
+  document.body.appendChild(box);
+  const log = { starts: 0, moves: 0, ends: 0, cancels: 0, scrolls: 0, target: "-", touchAction: "-" };
+  const paint = () => {
+    const c = overlayCartouche;
+    const suivi = sheet ? (sheet.dead ? "ignoré" : sheet.drag ? "tire" : "attend") : "non";
+    box.textContent = `état ${c.className.replace("overlay-footer overlay-cartouche", "").trim() || "normal"}\n`
+      + `scrollTop ${Math.round(c.scrollTop)} / ${Math.round(c.scrollHeight - c.clientHeight)}\n`
+      + `touch start ${log.starts} move ${log.moves} end ${log.ends} cancel ${log.cancels}\n`
+      + `scroll ${log.scrolls}\ncible ${log.target}\ntouch-action ${log.touchAction}\nsuivi ${suivi}`;
+  };
+  const watch = { capture: true, passive: true };
+  cartoucheSlot.addEventListener("touchstart", (e) => {
+    log.starts++;
+    log.target = `${e.target.tagName.toLowerCase()}${e.target.id ? "#" + e.target.id : ""}`;
+    log.touchAction = getComputedStyle(e.target).touchAction;
+    paint();
+  }, watch);
+  cartoucheSlot.addEventListener("touchmove", () => { log.moves++; paint(); }, watch);
+  cartoucheSlot.addEventListener("touchend", () => { log.ends++; paint(); }, watch);
+  cartoucheSlot.addEventListener("touchcancel", () => { log.cancels++; paint(); }, watch);
+  overlayCartouche.addEventListener("scroll", () => { log.scrolls++; paint(); }, { passive: true });
+  paint();
+}
 
 ctaInterest.addEventListener("click", openRequestModal);
 reservationForm.addEventListener("submit", submitReservation);
