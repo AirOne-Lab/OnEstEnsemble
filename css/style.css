@@ -563,6 +563,7 @@ body {
 /* Volet déplié : aucun plafond sur le texte, sinon les longs récits sont coupés sur téléphone (le volet défile). */
 .overlay-cartouche.is-expanded .cartouche-more {
   max-height: none;
+  overflow: visible; /* plus de conteneur « masqué » entre le doigt et le bandeau qui défile (voir touch-action plus bas) */
 }
 
 .description-toggle {
@@ -1310,9 +1311,15 @@ body {
   touch-action: none;
 }
 
-.overlay-cartouche.is-expanded,
+/* Déplié : seul le bandeau (qui défile) est « pan-y » ; le texte à l'intérieur reste en « auto » pour que le défilement
+   remonte jusqu'au bandeau. Un bloc intermédiaire en pan-y (ou en overflow: hidden) absorbait le geste sur iPhone :
+   le texte ne défilait que si le doigt touchait la marge du bandeau, à droite ou à gauche. */
+.overlay-cartouche.is-expanded {
+  touch-action: pan-y;
+}
+
 .overlay-cartouche.is-expanded * {
-  touch-action: pan-y; /* posé sur chaque élément : le texte défile au doigt, quel que soit l'élément touché */
+  touch-action: auto;
 }
 
 .overlay-cartouche {
