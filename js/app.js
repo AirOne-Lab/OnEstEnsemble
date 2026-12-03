@@ -517,10 +517,12 @@ if (essaiBarre) {
 function lockPage() {
   if (pageLibre) return;
   if (essaiBarre && window.matchMedia("(pointer: coarse)").matches) {
+    // La fiche devient le contenu même de la page (voir html.fiche-page en css) : la galerie est retirée le temps
+    // de l'ouverture, et la page ne dépasse de l'écran que de la hauteur de la barre de Safari.
     pageLibre = true;
     savedScroll = window.scrollY;
-    // pas tout en haut de la page : un glissement vers le bas n'y déclenche pas « tirer pour actualiser »
-    if (savedScroll < 120) window.scrollTo(0, 120);
+    document.documentElement.classList.add("fiche-page");
+    window.scrollTo(0, 0);
     return;
   }
   document.body.style.overflow = "hidden";
@@ -530,6 +532,7 @@ function unlockPage() {
   document.body.style.overflow = "";
   if (!pageLibre) return;
   pageLibre = false;
+  document.documentElement.classList.remove("fiche-page"); // la galerie revient avant qu'on y replace le défilement
   window.scrollTo(0, savedScroll);
 }
 

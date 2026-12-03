@@ -31,6 +31,28 @@ html.fiche-ouverte body {
   background: var(--overlay-bg);
 }
 
+/* ESSAI (?essai, écran tactile) : la fiche n'est plus un calque « fixe » mais le contenu même de la page, tant qu'elle est
+   ouverte. Safari (iOS 26) n'affiche rien de fixe sous sa barre flottante ; le contenu de la page, lui, passe dessous.
+   Le volet à trois positions ne change pas. La fiche fait la hauteur « barre repliée » (lvh) ; tant que la barre est
+   dépliée, la partie cachée derrière elle devient une marge basse, pour que « Commander » reste visible. */
+html.fiche-page {
+  overscroll-behavior-y: none; /* pas de « tirer pour actualiser » depuis la fiche */
+}
+
+html.fiche-page .page {
+  display: none;
+}
+
+html.fiche-page .overlay {
+  --sous-la-barre: max(0px, calc(100lvh - 100dvh));
+  position: absolute;
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
+  padding-bottom: var(--sous-la-barre);
+  background: linear-gradient(var(--overlay-bg), var(--overlay-bg)) top / 100% calc(100% - var(--sous-la-barre)) no-repeat, #191919;
+}
+
 body {
   margin: 0;
   background: var(--bg);
