@@ -37,9 +37,11 @@ class CompositionTest(unittest.TestCase):
     def test_email_visiteur(self):
         m = emails.email_visiteur(reservation(), CONFIG)
         texte = corps(m)
-        self.assertIn("ceci n'est pas un paiement", texte.lower())
+        self.assertIn("Rien n'a été prélevé", texte)
+        self.assertNotIn("Sans règlement", texte)
         self.assertIn("21 novembre 2026", texte)
-        self.assertIn("45x30", texte)
+        self.assertIn("45 × 30 cm", texte)
+        self.assertIn("R-0007", texte)
         self.assertIn("P006", texte)
         self.assertNotIn("IBAN", texte)
         self.assertEqual(m["To"], "helene@mail.fr")
@@ -47,6 +49,36 @@ class CompositionTest(unittest.TestCase):
         self.assertIn("projet@exemple.test", m["From"])
         self.assertEqual(m["Reply-To"], "admin@exemple.test")
         self.assertIn("Hélène", texte)
+
+    def test_signature_configuree(self):
+        m = emails.email_visiteur(reservation(), {**CONFIG, "signature": "Camille et Dominique"})
+        self.assertIn("Camille et Dominique", m["From"])
+        self.assertTrue(corps(m).rstrip().endswith("À bientôt,\nCamille et Dominique"))
+        self.assertIn("On Est Ensemble", m["Subject"])
+        self.assertTrue(corps(emails.email_visiteur(reservation(), CONFIG)).rstrip().endswith("À bientôt,\nOn Est Ensemble"))
+
+    def test_signature_sur_deux_lignes_refusee(self):
+        with self.assertRaises(ValueError):
+            emails.email_visiteur(reservation(), {**CONFIG, "signature": "Camille\r\nBcc: x@y.z"})
+
+    def test_photo_en_petit_dans_la_version_mise_en_forme(self):
+        photo = {"reference": "P006", "title": "Été", "image": "photos/P006.jpeg"}
+        config = {**CONFIG, "photos_url": "https://exemple.test/galerie/data/photos.json"}
+        m = emails.email_visiteur(reservation(nom="<b>Ana</b>"), config, photo)
+        mise_en_forme = m.get_body(preferencelist=("html",)).get_content()
+        self.assertIn('src="https://exemple.test/galerie/photos/P006.jpeg"', mise_en_forme)
+        self.assertIn('width="240"', mise_en_forme)
+        self.assertIn("&lt;b&gt;Ana&lt;/b&gt;", mise_en_forme)
+        self.assertNotIn("<b>", mise_en_forme)
+        self.assertIn("Été (P006)", corps(m))
+
+    def test_sans_photo_exploitable_l_email_reste_en_texte_seul(self):
+        config = {**CONFIG, "photos_url": "https://exemple.test/galerie/data/photos.json"}
+        for photo, cfg in ((None, config), ({"image": "https://ailleurs.test/x.jpg"}, config),
+                           ({"image": "photos/P006.jpeg"}, CONFIG)):
+            m = emails.email_visiteur(reservation(), cfg, photo)
+            self.assertFalse(m.is_multipart())
+            self.assertIn("P006", corps(m))
 
     def test_email_admin(self):
         m = emails.email_admin(reservation(), CONFIG)

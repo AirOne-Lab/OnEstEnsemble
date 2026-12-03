@@ -48,6 +48,7 @@ python3.11 reservation/construire.py
 | `EMAIL_EXPEDITEUR` | adresse de la boîte d'envoi | non |
 | `EMAIL_ADMIN` | adresse qui reçoit les alertes et les réponses | non |
 | `MODE_TEST` | `1` pendant les essais (tous les emails vont à `EMAIL_ADMIN`), `0` ensuite | non |
+| `SIGNATURE` | facultatif : nom d'expéditeur et signature des emails (vide : « On Est Ensemble ») | non |
 
 ## 3. Vérifier de l'extérieur
 

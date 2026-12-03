@@ -31,6 +31,22 @@ class Mailer:
         return self.succes
 
 
+class SignatureTest(unittest.TestCase):
+    def test_la_variable_signature_arrive_dans_l_email_du_visiteur(self):
+        banc = Banc(env={"SIGNATURE": " Camille et Dominique "})
+        self.assertEqual(banc.appel("POST", "/reserver", payload())["statusCode"], 201)
+        self.assertIn("Camille et Dominique", banc.mailer.messages[0]["From"])
+
+
+class PhotoDansEmailTest(unittest.TestCase):
+    def test_l_email_du_visiteur_montre_la_photo_reservee(self):
+        photos = [{**p, "image": f"photos/{p['reference']}.jpeg"} for p in PHOTOS]
+        banc = Banc(photos=photos, env={"PHOTOS_URL": "https://exemple.test/galerie/data/photos.json"})
+        self.assertEqual(banc.appel("POST", "/reserver", payload())["statusCode"], 201)
+        mise_en_forme = banc.mailer.messages[0].get_body(preferencelist=("html",)).get_content()
+        self.assertIn("https://exemple.test/galerie/photos/P006.jpeg", mise_en_forme)
+
+
 class Banc:
     def __init__(self, initial=None, photos=PHOTOS, mailer=None, env=None):
         self.stockage = StockageMemoire(initial)

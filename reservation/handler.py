@@ -63,7 +63,8 @@ def creer_application(env, stockage, lire_photos, mailer, maintenant):
     jeton_admin = env.get("JETON_ADMIN") or ""
     sel = env.get("SEL_IP") or ""
     config = {"expediteur": env.get("EMAIL_EXPEDITEUR", ""), "reply_to": env.get("EMAIL_ADMIN", ""),
-              "admin": env.get("EMAIL_ADMIN", ""), "mode_test": env.get("MODE_TEST") == "1"}
+              "admin": env.get("EMAIL_ADMIN", ""), "mode_test": env.get("MODE_TEST") == "1",
+              "signature": env.get("SIGNATURE", "").strip(), "photos_url": env.get("PHOTOS_URL", "")}
     cors = {"Access-Control-Allow-Origin": origine, "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin"}
 
@@ -95,7 +96,8 @@ def creer_application(env, stockage, lire_photos, mailer, maintenant):
         if not nouvelle:
             return _reponse(201, {"id": reservation["id"], "expire_le": reservation["expire_le"]}, cors)
         try:
-            envoye = mailer(emails.email_visiteur(reservation, config)) & mailer(emails.email_admin(reservation, config))
+            photo = next((p for p in photos if p["reference"] == reservation["photo"]), None)
+            envoye = mailer(emails.email_visiteur(reservation, config, photo)) & mailer(emails.email_admin(reservation, config))
         except Exception:  # composition impossible : la réservation reste enregistrée
             envoye = False
         if not envoye:
