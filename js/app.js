@@ -503,48 +503,6 @@ function syncLandscapeSheet() {
 }
 landscapePhone.addEventListener("change", () => { if (!overlay.hidden) syncLandscapeSheet(); });
 
-// Page derrière la fiche : bloquée (comportement normal du site).
-// ESSAI, seulement avec ?essai à la fin de l'adresse ET sur écran tactile : la page reste libre de défiler sous la fiche
-// (qui est en position fixe et ne bouge pas). Safari ne replie sa barre d'outils que si la PAGE défile : un glissement
-// vertical sur la photo la réduit. À la fermeture, la galerie retrouve exactement sa position.
-const essaiBarre = new URLSearchParams(location.search).has("essai");
-let pageLibre = false;
-let savedScroll = 0;
-
-// ?essai : sur iOS, un défilement qui commence alors que le texte est tout en haut ou tout en bas est passé à la PAGE
-// derrière (« chaînage » du défilement) : on perdait le texte en cours de lecture. Astuce connue : on ne laisse jamais le
-// texte pile en butée au moment où le doigt se pose (1 px d'écart) ; le geste reste alors dans le texte jusqu'au bout.
-if (essaiBarre) {
-  overlayMore.addEventListener("touchstart", () => {
-    const max = overlayMore.scrollHeight - overlayMore.clientHeight;
-    if (max <= 2) return; // texte qui tient en entier : rien à défiler ici, le geste va à la page (la barre se replie)
-    if (overlayMore.scrollTop <= 0) overlayMore.scrollTop = 1;
-    else if (overlayMore.scrollTop >= max - 1) overlayMore.scrollTop = max - 1;
-  }, { passive: true });
-}
-
-function lockPage() {
-  if (pageLibre) return;
-  if (essaiBarre && window.matchMedia("(pointer: coarse)").matches) {
-    // La fiche devient le contenu même de la page (voir html.fiche-page en css) : la galerie est retirée le temps
-    // de l'ouverture, et la page ne dépasse de l'écran que de la hauteur de la barre de Safari.
-    pageLibre = true;
-    savedScroll = window.scrollY;
-    document.documentElement.classList.add("fiche-page");
-    window.scrollTo(0, 0);
-    return;
-  }
-  document.body.style.overflow = "hidden";
-}
-
-function unlockPage() {
-  document.body.style.overflow = "";
-  if (!pageLibre) return;
-  pageLibre = false;
-  document.documentElement.classList.remove("fiche-page"); // la galerie revient avant qu'on y replace le défilement
-  window.scrollTo(0, savedScroll);
-}
-
 function openDetail(index) {
   currentIndex = index;
   const photo = visiblePhotos[index];
@@ -563,7 +521,7 @@ function openDetail(index) {
   syncLandscapeSheet();
   preloadNeighbours(index);
 
-  lockPage();
+  document.body.style.overflow = "hidden";
   requestAnimationFrame(() => overlay.classList.add("is-open"));
 }
 
@@ -574,7 +532,7 @@ function closeDetail() {
   overlayImage.classList.remove("is-entering");
   overlayCartouche.classList.remove("is-changing");
   overlay.classList.remove("is-open", "is-immersive");
-  unlockPage();
+  document.body.style.overflow = "";
   currentIndex = -1;
   setTimeout(() => {
     overlay.hidden = true;
@@ -1175,63 +1133,6 @@ cartoucheSlot.addEventListener("touchmove", (event) => {
 
 cartoucheSlot.addEventListener("touchend", endSheetDrag, { passive: true });
 cartoucheSlot.addEventListener("touchcancel", endSheetDrag, { passive: true });
-
-// Diagnostic : ouvrir le site avec ?debug à la fin de l'adresse affiche en haut de l'écran ce que le téléphone reçoit
-// comme gestes sur le bandeau (utile pour comprendre un défilement qui ne répond pas). Rien n'apparaît sans ?debug.
-if (new URLSearchParams(location.search).has("debug")) {
-  const box = document.createElement("pre");
-  box.style.cssText = "position:fixed;left:4px;top:4px;z-index:9999;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#7CFC00;background:rgba(0,0,0,.85);pointer-events:none;max-width:92vw;white-space:pre-wrap";
-  document.body.appendChild(box);
-  const log = { starts: 0, moves: 0, ends: 0, cancels: 0, scrolls: 0, target: "-", touchAction: "-", touchPath: "-", scrollWho: "-", scrollsAnywhere: 0, touchesAnywhere: 0 };
-  // Chemin d'un élément : « p < div#overlay-description < div.cartouche-more < … » (4 niveaux)
-  const path = (el) => {
-    const parts = [];
-    for (let i = 0; el && i < 4; i++, el = el.parentElement) {
-      const cls = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "";
-      parts.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + cls);
-    }
-    return parts.join(" < ");
-  };
-  const paint = () => {
-    const c = overlayCartouche;
-    const ouvert = !overlay.hidden;
-    const suivi = sheet ? (sheet.dead ? "ignoré" : sheet.drag ? "tire" : "attend") : "non";
-    box.textContent = (ouvert ? "" : ">> OUVRIR UNE PHOTO PUIS FAIRE LE GESTE <<\n")
-      + `état ${c.className.replace("overlay-footer overlay-cartouche", "").trim() || "normal"}\n`
-      + `texte (défile) : scrollTop ${Math.round(overlayMore.scrollTop)} / ${Math.round(overlayMore.scrollHeight - overlayMore.clientHeight)}, overflow-y ${getComputedStyle(overlayMore).overflowY}, touch-action ${getComputedStyle(overlayMore).touchAction}\n`
-      + `touchers n'importe où: ${log.touchesAnywhere} | sur le bandeau: start ${log.starts} move ${log.moves} end ${log.ends} cancel ${log.cancels}\n`
-      + `dernier toucher: ${log.touchPath}\n`
-      + `touch-action de la cible: ${log.touchAction}\n`
-      + `défilements: bandeau ${log.scrolls}, partout ${log.scrollsAnywhere} (dernier: ${log.scrollWho})\n`
-      + `suivi du bandeau: ${suivi}\n`
-      + `bandeau: overflow-y ${getComputedStyle(c).overflowY}, touch-action ${getComputedStyle(c).touchAction}, hauteur ${Math.round(c.clientHeight)}\n`
-      + `emplacement: ${cartoucheSlot.className.replace("overlay-cartouche-slot", "").trim() || "-"}\n`
-      + viewportInfo();
-  };
-  // Mesures de la fenêtre : pour comprendre une bande qui apparaît sous la fiche (barre de Safari qui change de taille).
-  const probe = document.createElement("div");
-  probe.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
-  document.body.appendChild(probe);
-  const viewportInfo = () => {
-    const vv = window.visualViewport;
-    const rb = (el) => Math.round(el.getBoundingClientRect().bottom);
-    return `fenêtre: innerHeight ${window.innerHeight}, visualViewport ${vv ? Math.round(vv.height) : "-"}, html ${document.documentElement.clientHeight}\n`
-      + `bas de la fiche ${rb(overlay)} | du bandeau ${rb(overlayCartouche)} | de l'emplacement ${rb(cartoucheSlot)}\n`
-      + `zone de sécurité bas ${Math.round(probe.getBoundingClientRect().height)}, scrollY ${Math.round(window.scrollY)}`;
-  };
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => paint());
-  // Écouteurs sur tout le document : montrent AUSSI les gestes qui n'arrivent pas jusqu'au bandeau, et quel élément défile.
-  document.addEventListener("touchstart", (e) => { log.touchesAnywhere++; log.touchPath = path(e.target); log.touchAction = getComputedStyle(e.target).touchAction; paint(); }, { capture: true, passive: true });
-  document.addEventListener("scroll", (e) => { log.scrollsAnywhere++; log.scrollWho = e.target === document ? "document" : path(e.target).split(" < ")[0]; paint(); }, { capture: true, passive: true });
-  setInterval(paint, 700);
-  const watch = { capture: true, passive: true };
-  cartoucheSlot.addEventListener("touchstart", () => { log.starts++; paint(); }, watch);
-  cartoucheSlot.addEventListener("touchmove", () => { log.moves++; paint(); }, watch);
-  cartoucheSlot.addEventListener("touchend", () => { log.ends++; paint(); }, watch);
-  cartoucheSlot.addEventListener("touchcancel", () => { log.cancels++; paint(); }, watch);
-  overlayMore.addEventListener("scroll", () => { log.scrolls++; paint(); }, { passive: true });
-  paint();
-}
 
 ctaInterest.addEventListener("click", openRequestModal);
 reservationForm.addEventListener("submit", submitReservation);
