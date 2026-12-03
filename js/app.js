@@ -275,8 +275,14 @@ function renderGrid() {
   gridContainer.innerHTML = html;
 }
 
+// « 30x20 » → « 30 × 20 cm »
+const sizeLabel = (label) => `${String(label).replace(/\s*[x×]\s*/i, " × ")} cm`;
+
+// Une ligne par format : le format, ce que contient le prix (en discret), puis le prix.
 function sizeRow(size) {
-  return `<tr><td>${escapeHtml(size.size_label)}</td><td class="col-price">${size.price} €</td><td class="col-donation">${size.donation} €</td><td class="col-fee">~${size.technical_fee} €</td></tr>`;
+  return `<tr><td class="size-name">${escapeHtml(sizeLabel(size.size_label))}</td>`
+    + `<td class="size-detail"><span>${size.donation} € de don</span> <span>~${size.technical_fee} € de frais</span></td>`
+    + `<td class="size-price">${size.price} €</td></tr>`;
 }
 
 function poolState(photo, pool) {

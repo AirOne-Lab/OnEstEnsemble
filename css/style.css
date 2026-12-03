@@ -780,65 +780,41 @@ body {
   opacity: 0.45;
 }
 
-/* La disponibilité suit directement le nom du groupe, en plus discret. */
+/* Formats et prix : un titre de groupe (disponibilité à droite), puis une ligne par format. */
 .group-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 0.5rem;
-  margin-bottom: 0.55rem;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--text);
 }
 
 .format-group h4 {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
   color: var(--text);
-  font-weight: 500;
   margin: 0;
 }
 
 .group-availability {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--muted);
   margin: 0;
 }
 
-.group-availability::before {
-  content: "·";
-  margin-right: 0.5rem;
-}
-
 .sizes-table {
   width: 100%;
-  table-layout: fixed; /* colonnes alignées d'un tableau à l'autre */
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.sizes-table th {
-  text-align: left;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 500;
-  padding: 0 0.75rem 0.35rem 0;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-
-.sizes-table th:nth-child(1),
-.sizes-table td:nth-child(1) { width: 25%; }
-.sizes-table th:nth-child(2),
-.sizes-table th:nth-child(3),
-.sizes-table td:nth-child(2),
-.sizes-table td:nth-child(3) { width: 24%; }
-
 .sizes-table td {
-  padding: 0.5rem 0.75rem 0.5rem 0;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--border);
-  font-size: 0.95rem;
+  vertical-align: baseline;
 }
 
 /* Pas de filet sous la dernière ligne : il faisait « deux barres » avec le filet du formulaire juste en dessous. */
@@ -846,8 +822,72 @@ body {
   border-bottom: 0;
 }
 
-.sizes-table td.col-fee {
+.sizes-table .size-name {
+  width: 6.25rem; /* colonnes alignées d'un tableau à l'autre */
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.sizes-table .size-detail {
+  font-size: 0.74rem; /* tient sur une ligne dans le panneau de droite */
   color: var(--muted);
+}
+
+.size-detail span {
+  white-space: nowrap;
+}
+
+.size-detail span + span::before {
+  content: "·";
+  margin-right: 0.35rem;
+}
+
+/* Prix en caractères sans empattement : dans la police des titres, le « 1 » se lit comme un « l ». */
+.sizes-table .size-price {
+  padding-left: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Téléphone : le détail passe sous le format, le prix reste à droite, centré sur les deux lignes. */
+@media (max-width: 520px) {
+  .sizes-table,
+  .sizes-table tbody {
+    display: block;
+  }
+
+  .sizes-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sizes-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .sizes-table tr td {
+    padding: 0;
+    border: 0;
+  }
+
+  .sizes-table .size-name {
+    grid-area: 1 / 1;
+    width: auto;
+  }
+
+  .sizes-table .size-detail {
+    grid-area: 2 / 1;
+    margin-top: 0.1rem;
+  }
+
+  .sizes-table .size-price {
+    grid-area: 1 / 2 / span 2 / auto;
+  }
 }
 
 /* Formulaire de réservation : champs sobres, un simple trait dessous */
@@ -1043,16 +1083,16 @@ body {
    en dessous, on garde l'ancien espacement (plus serré) pour que « Réserver » reste visible aussi longtemps que possible. */
 @media (min-width: 1024px) and (max-height: 939px) {
   .format-group {
-    margin-bottom: 1.1rem;
+    margin-bottom: 0.85rem;
   }
 
   .group-head {
-    margin-bottom: 0.4rem;
+    padding-bottom: 0.25rem;
   }
 
   .sizes-table td {
-    padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
+    padding-top: 0.32rem;
+    padding-bottom: 0.32rem;
   }
 
   .reservation-form {
