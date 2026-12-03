@@ -504,6 +504,24 @@ function syncLandscapeSheet() {
 }
 landscapePhone.addEventListener("change", () => { if (!overlay.hidden) syncLandscapeSheet(); });
 
+// Quelles photos plaisent : GoatCounter (voir index.html) reçoit un événement « photo/P012 » quand une photo reste
+// à l'écran au moins 2 secondes (un balayage rapide ne compte pas), et « commander/P012 » à l'ouverture de la commande.
+// Script bloqué ou pas encore chargé : rien n'est compté, la galerie fonctionne pareil.
+const VUE_MIN_MS = 2000;
+let vueTimer = null;
+
+function mesurer(action, photo) {
+  if (!window.goatcounter || !window.goatcounter.count) return;
+  window.goatcounter.count({ path: `${action}/${photo.reference}`, title: `${photo.reference} · ${photo.title}`, event: true });
+}
+
+function suivreVue(photo) {
+  clearTimeout(vueTimer);
+  vueTimer = setTimeout(() => {
+    if (document.visibilityState === "visible") mesurer("photo", photo);
+  }, VUE_MIN_MS);
+}
+
 function openDetail(index) {
   currentIndex = index;
   const photo = visiblePhotos[index];
@@ -521,6 +539,7 @@ function openDetail(index) {
   renderDetail(photo);
   syncLandscapeSheet();
   preloadNeighbours(index);
+  suivreVue(photo);
 
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => overlay.classList.add("is-open"));
@@ -529,6 +548,7 @@ function openDetail(index) {
 function closeDetail() {
   if (!requestModal.hidden) closeRequestModal();
   navigationToken++;
+  clearTimeout(vueTimer);
   removeGhosts();
   overlayImage.classList.remove("is-entering");
   overlayCartouche.classList.remove("is-changing");
@@ -618,6 +638,7 @@ async function showNext(direction) {
   overlayImage.classList.add("is-entering"); // la nouvelle photo démarre invisible
   currentIndex = nextIndex;
   renderDetail(next);
+  suivreVue(next);
   void ghost.offsetWidth; // le navigateur enregistre l'état de départ
 
   try { await overlayImage.decode(); } catch (error) { /* déjà affichable */ }
@@ -727,6 +748,7 @@ function readReservationForm() {
 function openRequestModal() {
   const photo = visiblePhotos[currentIndex];
   if (!photo) return;
+  mesurer("commander", photo);
   resetReservationForm();
   if (reservationApi()) {
     tallyIframe.hidden = true;
