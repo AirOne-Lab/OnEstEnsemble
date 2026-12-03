@@ -26,9 +26,18 @@
 
 /* Fiche photo ouverte : la page derrière devient sombre. Sur iPhone, la barre de Safari est translucide et la fiche
    s'arrête au-dessus d'elle : sans cela, on voyait la galerie claire en bande grise sous la fiche. */
+html,
+body {
+  transition: background-color 0.55s ease;
+}
+
+html {
+  background-color: var(--bg);
+}
+
 html.fiche-ouverte,
 html.fiche-ouverte body {
-  background: var(--overlay-bg);
+  background-color: var(--overlay-bg);
 }
 
 body {
@@ -276,12 +285,12 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.2s ease-out;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Au survol : léger zoom sur la photo, vif (0,2 s, départ immédiat). Le titre, lui, apparaît d'un coup. */
+/* Au survol : léger zoom sur la photo, départ immédiat puis longue arrivée en douceur ; le titre apparaît en fondu. */
 .thumb:hover img {
-  transform: scale(1.02);
+  transform: scale(1.035);
 }
 
 .thumb-overlay {
@@ -296,6 +305,7 @@ body {
   color: #fff;
   text-align: left;
   opacity: 0;
+  transition: opacity 0.35s ease-out;
 }
 
 .thumb-name {
@@ -336,10 +346,12 @@ body {
   flex-direction: column;
   color: #fff;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  --fiche-fondu: 0.55s; /* fermeture : plus lente que l'ouverture, le noir se dissout dans la page */
+  transition: opacity var(--fiche-fondu) ease;
 }
 
 .overlay.is-open {
+  --fiche-fondu: 0.3s;
   opacity: 1;
 }
 
@@ -1681,7 +1693,7 @@ body {
   }
 
   .overlay {
-    transition: opacity 0.3s ease, padding-right var(--volet-duree) var(--volet-courbe);
+    transition: opacity var(--fiche-fondu) ease, padding-right var(--volet-duree) var(--volet-courbe);
   }
 
   /* La fiche photo se rétrécit à gauche du panneau : photo, bandeau et flèches se recentrent en douceur. */

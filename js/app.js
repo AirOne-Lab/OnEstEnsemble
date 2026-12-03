@@ -39,7 +39,7 @@ const reservationSubmit = document.getElementById("resa-envoyer");
 const reservationFormat = document.getElementById("resa-format");
 const reservationDonation = document.getElementById("resa-don");
 
-const OVERLAY_TRANSITION_MS = 300;
+const OVERLAY_TRANSITION_MS = 550; // durée du fondu de fermeture de la fiche (voir css : --fiche-fondu)
 const MODAL_TRANSITION_MS = 220;
 const DRAWER_TRANSITION_MS = 400; // le panneau Commander glisse (voir css : --volet-duree)
 // Grand écran : « Commander » s'ouvre en panneau à droite, sur toute la hauteur, et la photo reste visible en entier à gauche.
@@ -555,9 +555,9 @@ function closeDetail() {
   overlay.classList.remove("is-open", "is-immersive");
   document.body.style.overflow = "";
   currentIndex = -1;
+  document.documentElement.classList.remove("fiche-ouverte"); // le fond redevient clair PENDANT le fondu, pas après
   setTimeout(() => {
-    overlay.hidden = true;
-    if (currentIndex === -1) document.documentElement.classList.remove("fiche-ouverte"); // (pas si une autre fiche vient de s'ouvrir)
+    if (currentIndex === -1) overlay.hidden = true; // (pas si une autre fiche vient de s'ouvrir)
   }, OVERLAY_TRANSITION_MS);
 }
 
