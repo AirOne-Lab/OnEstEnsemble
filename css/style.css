@@ -298,10 +298,10 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.5s ease;
+  transition: transform 0.2s ease-out;
 }
 
-/* Au survol : léger zoom sur la photo. Le titre, lui, apparaît d'un coup (sans animation, pour la fluidité). */
+/* Au survol : léger zoom sur la photo, vif (0,2 s, départ immédiat). Le titre, lui, apparaît d'un coup. */
 .thumb:hover img {
   transform: scale(1.02);
 }
