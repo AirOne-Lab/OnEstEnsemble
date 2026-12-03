@@ -1306,9 +1306,9 @@ body {
 }
 
 /* Pendant que le doigt tire le bandeau : il suit sans animation et sans barre de défilement
-   (sauf l'apparition en fondu des tirages disponibles). */
+   (les fondus des tirages et de « Commander » suivent eux aussi le doigt, voir renderSheet). */
 .overlay-cartouche-slot.is-dragging,
-.overlay-cartouche-slot.is-dragging *:not(.overlay-availability) {
+.overlay-cartouche-slot.is-dragging * {
   transition: none !important;
 }
 

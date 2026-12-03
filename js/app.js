@@ -14,6 +14,7 @@ const overlayDescription = document.getElementById("overlay-description");
 const descriptionToggle = document.getElementById("overlay-description-toggle");
 const overlayCartouche = document.querySelector(".overlay-cartouche");
 const overlayMore = document.querySelector(".cartouche-more"); // déplié : c'est lui qui défile (lieu, texte)
+const overlayStrip = document.querySelector(".overlay-footer-right"); // bande Tirages / Commander
 const cartoucheSlot = document.getElementById("overlay-cartouche-slot");
 const cartoucheHandle = document.getElementById("cartouche-handle");
 const overlayAvailability = document.getElementById("overlay-availability");
@@ -363,6 +364,8 @@ function collapseDescription() {
   overlayCartouche.classList.remove("is-expanded", "is-closing", "has-more");
   overlayCartouche.scrollTop = 0;
   overlayMore.scrollTop = 0;
+  overlayAvailability.style.opacity = ""; // restes d'un geste (voir renderSheet)
+  overlayStrip.style.opacity = "";
   descriptionToggle.hidden = true;
   descriptionToggle.textContent = "Lire la suite";
   descriptionToggle.setAttribute("aria-expanded", "false");
@@ -976,6 +979,7 @@ function prepareLowDrag(fromMin) {
   if (fromMin) { // mise en page normale dès le début : le texte se révèle à mesure que le bandeau monte
     overlayCartouche.classList.remove("is-minimized");
     cartoucheSlot.classList.remove("is-minimized");
+    overlayStrip.style.opacity = "0"; // « Commander » apparaît à mesure que le bandeau monte
   }
   const hi = cartoucheSlot.offsetHeight; // hauteur normale
   overlayCartouche.style.height = `${hi}px`; // le bandeau garde sa taille, l'emplacement se découvre
@@ -1014,6 +1018,7 @@ function prepareHighDrag(fromNormal, landscape = false) {
     imageWrap.style.transition = "";
     return null;
   }
+  overlayAvailability.style.opacity = "0"; // les tirages partent invisibles et apparaissent avec le mouvement
   return { kind: "high", lo, hi, h0: lo };
 }
 
@@ -1029,6 +1034,7 @@ function prepareLandscapeDrag() {
   overlayCartouche.style.height = "auto";
   const hi = overlayCartouche.offsetHeight; // hauteur du texte, plafonnée par le css (max-height)
   overlayCartouche.style.height = `${lo}px`;
+  overlayAvailability.style.opacity = "0";
   return { kind: "high", lo, hi, h0: lo, landscape: true };
 }
 
@@ -1071,7 +1077,13 @@ function renderSheet(drag) {
     overlayCartouche.style.height = `${drag.h}px`;
     shiftPhoto(drag.h);
   }
+  // Les tirages (volet qu'on lève) et la bande de commande (volet qu'on réduit) apparaissent ou s'effacent AVEC le doigt,
+  // au lieu de surgir au début du geste et de disparaître après coup.
+  const progress = clamp((drag.h - drag.lo) / (drag.hi - drag.lo), 0, 1);
+  fadingPart(drag).style.opacity = String(progress);
 }
+
+const fadingPart = (drag) => (drag.kind === "low" ? overlayStrip : overlayAvailability);
 
 // Relâchement : le bandeau glisse jusqu'au cran choisi (mêmes durée et courbe que les boutons).
 function settleSheet(drag, toHi) {
@@ -1079,6 +1091,7 @@ function settleSheet(drag, toHi) {
   cartoucheSlot.classList.remove("is-dragging");
   void overlayCartouche.offsetHeight; // le navigateur enregistre la hauteur actuelle : l'animation part de là
   imageWrap.style.transition = ""; // la photo retrouve son animation (elle rejoint sa place avec le bandeau)
+  fadingPart(drag).style.opacity = toHi ? "" : "0"; // le fondu se termine en même temps que le mouvement
   sheetLockedUntil = Date.now() + VOLET_MS + 80;
   const later = (fn) => setTimeout(() => { if (token === sheetToken) fn(); }, VOLET_MS + 40);
 
@@ -1089,6 +1102,7 @@ function settleSheet(drag, toHi) {
       applyMinimized(!toHi);
       cartoucheSlot.style.height = "";
       overlayCartouche.style.height = "";
+      overlayStrip.style.opacity = "";
       void overlayCartouche.offsetHeight;
       cartoucheSlot.classList.remove("is-dragging");
     });
