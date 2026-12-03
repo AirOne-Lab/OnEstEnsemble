@@ -294,11 +294,12 @@ function poolState(photo, pool) {
 }
 
 function renderSizesTable(photo) {
-  const largeRows = sizes.filter((s) => s.category === "grand format").map(sizeRow);
+  const proposes = ReservationLogic.formatsDeLaPhoto(photo, sizes); // sans les formats retirés pour cette photo
+  const largeRows = proposes.filter((s) => s.category === "grand format").map(sizeRow);
   sizesTableLarge.innerHTML = largeRows.join("");
   setAvailabilityText(availLargeModal, photo.remaining_large, photo.edition_size, { groupEl: formatGroupLarge, etat: poolState(photo, "large") });
 
-  const small = sizes.find((s) => s.size_label === "10x15");
+  const small = proposes.find((s) => s.size_label === "10x15");
   sizesTableSmall.innerHTML = small ? sizeRow(small) : "";
   setAvailabilityText(availSmallModal, photo.remaining_10x15, SMALL_FORMAT_TOTAL, { groupEl: formatGroupSmall, etat: poolState(photo, "small") });
 }

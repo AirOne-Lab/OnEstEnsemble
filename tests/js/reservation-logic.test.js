@@ -45,6 +45,13 @@ test("libelleEtat donne les textes exacts", () => {
   assert.equal(L.libelleEtat("epuise"), "Plus d'exemplaires disponibles");
 });
 
+test("les formats retirés pour une photo ne sont pas proposés", () => {
+  const photo = { ...PHOTO, formats_exclus: ["45x30", "60x40"] };
+  assert.deepEqual(L.formatsDisponibles(photo, SIZES), ["10x15", "30x20"]);
+  assert.deepEqual(L.formatsDeLaPhoto(photo, SIZES).map((s) => s.size_label), ["10x15", "30x20"]);
+  assert.deepEqual(L.formatsDeLaPhoto(PHOTO, SIZES).length, SIZES.length);
+});
+
 test("formatsDisponibles ignore les pools à zéro", () => {
   assert.deepEqual(L.formatsDisponibles(PHOTO, SIZES), ["10x15", "30x20", "45x30", "60x40"]);
   assert.deepEqual(L.formatsDisponibles({ ...PHOTO, remaining_large: 0 }, SIZES), ["10x15"]);

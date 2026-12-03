@@ -33,8 +33,15 @@
     return etat === "reserve" ? "Réservé pour le moment" : "Plus d'exemplaires disponibles";
   }
 
+  // Formats proposés pour une photo : tous, sauf ceux retirés parce que son fichier est trop petit
+  // pour les tirer proprement (champ formats_exclus de data/photos.json, ex. ["45x30", "60x40"]).
+  function formatsDeLaPhoto(photo, sizes) {
+    const exclus = Array.isArray(photo.formats_exclus) ? photo.formats_exclus : [];
+    return sizes.filter((s) => !exclus.includes(s.size_label));
+  }
+
   function formatsDisponibles(photo, sizes) {
-    return sizes
+    return formatsDeLaPhoto(photo, sizes)
       .filter((s) => (s.size_label === FORMAT_PETIT ? photo.remaining_10x15 : photo.remaining_large) > 0)
       .map((s) => s.size_label);
   }
@@ -74,7 +81,7 @@
       "Sans règlement avant cette date, l'exemplaire est remis à disposition.";
   }
 
-  const api = { appliquerDisponibilites, etatPool, libelleEtat, formatsDisponibles, validerFormulaire,
+  const api = { appliquerDisponibilites, etatPool, libelleEtat, formatsDeLaPhoto, formatsDisponibles, validerFormulaire,
     lienMailto, messageSucces, nouvelleCle };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   racine.ReservationLogic = api;

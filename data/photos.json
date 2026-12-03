@@ -27,7 +27,11 @@
     "remaining_10x15": 5,
     "source_filename": "DSC00703.jpeg",
     "chapter": "Fera",
-    "featured": true
+    "featured": true,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P003",
@@ -406,7 +410,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "DSC04408.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P028",
@@ -916,7 +924,10 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 001.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "60x40"
+    ]
   },
   {
     "reference": "P062",
@@ -1096,7 +1107,10 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 013.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "60x40"
+    ]
   },
   {
     "reference": "P074",
