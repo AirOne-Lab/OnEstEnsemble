@@ -80,7 +80,7 @@
     return {
       titre: "Réservation enregistrée",
       delai: `Votre tirage est mis de côté jusqu'au ${dateFr(expire_le)}.`,
-      suite: "Nous vous écrivons les coordonnées bancaires pour le virement.",
+      suite: "Nous vous avons écrit un email avec les prochaines étapes (vérifiez dans vos courriers indésirables si jamais vous ne le trouvez pas).",
       reference: `Réservation ${id}`,
     };
   }

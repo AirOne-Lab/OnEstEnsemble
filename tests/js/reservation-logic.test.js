@@ -100,7 +100,7 @@ test("confirmationReservation donne les textes fixés avec la date en français"
   assert.deepEqual(L.confirmationReservation({ id: "R-0007", expire_le: "2026-11-21T10:00:00Z" }), {
     titre: "Réservation enregistrée",
     delai: "Votre tirage est mis de côté jusqu'au 21 novembre.",
-    suite: "Nous vous écrivons les coordonnées bancaires pour le virement.",
+    suite: "Nous vous avons écrit un email avec les prochaines étapes (vérifiez dans vos courriers indésirables si jamais vous ne le trouvez pas).",
     reference: "Réservation R-0007",
   });
   assert.match(L.confirmationReservation({ id: "R-0008", expire_le: "2026-12-01T00:30:00Z" }).delai, /jusqu'au 1er décembre/);
