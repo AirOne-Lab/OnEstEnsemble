@@ -1717,6 +1717,93 @@ body {
   }
 }
 
+/* ---------- Réservation enregistrée : seule la confirmation reste, centrée dans la page (voir showConfirmation) ---------- */
+#request-modal.is-confirmed .modal-content > :not(.modal-close, .reservation-resultat) {
+  display: none;
+}
+
+#request-modal.is-confirmed .modal-content {
+  max-width: 26rem;
+  padding: 3rem 2rem 2rem;
+  text-align: center;
+}
+
+#request-modal.is-confirmed .reservation-resultat {
+  margin: 0;
+  animation: confirmation-entree 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes confirmation-entree {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.confirmation-signe {
+  display: block;
+  margin: 0 auto 1.25rem;
+}
+
+.reservation-resultat h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.85rem;
+}
+
+.reservation-resultat p {
+  margin: 0 auto 0.5rem;
+  max-width: 20rem;
+  text-wrap: balance;
+}
+
+.reservation-resultat .confirmation-photo {
+  max-width: none;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.reservation-resultat .confirmation-reference {
+  margin-top: 1.25rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.reservation-resultat .confirmation-fermer {
+  margin-top: 1.25rem;
+}
+
+/* Grand écran : le panneau de droite devient une fenêtre centrée, sur un voile. */
+@media (min-width: 1024px) {
+  #request-modal.is-confirmed {
+    background: rgba(0, 0, 0, 0.6);
+    pointer-events: auto;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    transition: opacity 0.22s ease;
+  }
+
+  #request-modal.is-confirmed:not(.is-open) {
+    opacity: 0;
+  }
+
+  #request-modal.is-confirmed .modal-content {
+    width: 100%;
+    height: auto;
+    max-height: 90vh;
+    border-radius: 8px;
+    padding: 3rem 2rem 2rem;
+    transform: none;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transition: none;
+  }
+}
+
 /* Photo seule : un toucher sur la photo fait disparaître numéro, croix, flèches et bandeau (voir setImmersive). */
 #overlay-image {
   cursor: pointer;

@@ -96,12 +96,12 @@ test("lienMailto encode accents et espaces, et vaut null sans adresse", () => {
   assert.match(decodeURIComponent(lien.split("body=")[1]), /Ana Dupont/);
 });
 
-test("messageSucces donne le texte fixé avec la date en français", () => {
-  assert.equal(
-    L.messageSucces({ id: "R-0007", expire_le: "2026-11-21T10:00:00Z" }),
-    "Réservation R-0007 enregistrée. Votre tirage est mis de côté jusqu'au 21 novembre. " +
-      "Nous vous écrivons les coordonnées bancaires pour le virement. " +
-      "Sans règlement avant cette date, l'exemplaire est remis à disposition."
-  );
-  assert.match(L.messageSucces({ id: "R-0008", expire_le: "2026-12-01T00:30:00Z" }), /jusqu'au 1er décembre/);
+test("confirmationReservation donne les textes fixés avec la date en français", () => {
+  assert.deepEqual(L.confirmationReservation({ id: "R-0007", expire_le: "2026-11-21T10:00:00Z" }), {
+    titre: "Réservation enregistrée",
+    delai: "Votre tirage est mis de côté jusqu'au 21 novembre.",
+    suite: "Nous vous écrivons les coordonnées bancaires pour le virement.",
+    reference: "Réservation R-0007",
+  });
+  assert.match(L.confirmationReservation({ id: "R-0008", expire_le: "2026-12-01T00:30:00Z" }).delai, /jusqu'au 1er décembre/);
 });

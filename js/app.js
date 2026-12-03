@@ -708,6 +708,25 @@ function showReservationResult(text, { mailto } = {}) {
   reservationResult.hidden = false;
 }
 
+// Réservation enregistrée : la fenêtre ne garde que la confirmation, centrée dans la page (voir .is-confirmed en css).
+// Sur grand écran, le panneau de droite laisse la place à cette fenêtre centrée et la photo reprend sa place derrière.
+function showConfirmation(reservation, photo, format) {
+  const texte = ReservationLogic.confirmationReservation(reservation);
+  reservationResult.innerHTML = `
+    <svg class="confirmation-signe" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="22.5"/><path d="M15 24.5l6.5 6.5L34 18"/></svg>
+    <h3>${escapeHtml(texte.titre)}</h3>
+    <p class="confirmation-photo">${escapeHtml(photo.title)} · ${escapeHtml(sizeLabel(format))}</p>
+    <p>${escapeHtml(texte.delai)}</p>
+    <p>${escapeHtml(texte.suite)}</p>
+    <p class="confirmation-reference">${escapeHtml(texte.reference)}</p>
+    <button type="button" class="resa-bouton confirmation-fermer">Fermer</button>`;
+  reservationResult.querySelector(".confirmation-fermer").addEventListener("click", closeRequestModal);
+  reservationResult.hidden = false;
+  requestModal.classList.add("is-confirmed");
+  overlay.classList.remove("order-open");
+  requestModal.querySelector(".modal-content").scrollTop = 0;
+}
+
 function showReservationError(text, mailto) {
   reservationError.textContent = text;
   if (mailto) {
@@ -724,6 +743,7 @@ function resetReservationForm() {
   reservationForm.hidden = true;
   reservationResult.hidden = true;
   reservationResult.textContent = "";
+  requestModal.classList.remove("is-confirmed");
   reservationError.hidden = true;
   reservationError.textContent = "";
   reservationForm.querySelectorAll("[data-erreur]").forEach((el) => { el.hidden = true; el.textContent = ""; });
@@ -820,7 +840,7 @@ async function submitReservation(event) {
     try { body = await res.json(); } catch (error) { body = null; }
     if (res.status === 201 && body && body.id) {
       reservationForm.hidden = true;
-      showReservationResult(ReservationLogic.messageSucces(body));
+      showConfirmation(body, photo, values.format);
       rafraichirDisponibilites();
       return;
     }

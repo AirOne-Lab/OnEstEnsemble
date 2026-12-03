@@ -75,14 +75,18 @@
     return `${jour === 1 ? "1er" : jour} ${MOIS[date.getUTCMonth()]}`;
   }
 
-  function messageSucces({ id, expire_le }) {
-    return `Réservation ${id} enregistrée. Votre tirage est mis de côté jusqu'au ${dateFr(expire_le)}. ` +
-      "Nous vous écrivons les coordonnées bancaires pour le virement. " +
-      "Sans règlement avant cette date, l'exemplaire est remis à disposition.";
+  // Textes de l'écran de confirmation, après une réservation enregistrée.
+  function confirmationReservation({ id, expire_le }) {
+    return {
+      titre: "Réservation enregistrée",
+      delai: `Votre tirage est mis de côté jusqu'au ${dateFr(expire_le)}.`,
+      suite: "Nous vous écrivons les coordonnées bancaires pour le virement.",
+      reference: `Réservation ${id}`,
+    };
   }
 
   const api = { appliquerDisponibilites, etatPool, libelleEtat, formatsDeLaPhoto, formatsDisponibles, validerFormulaire,
-    lienMailto, messageSucces, nouvelleCle };
+    lienMailto, confirmationReservation, nouvelleCle };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   racine.ReservationLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);
