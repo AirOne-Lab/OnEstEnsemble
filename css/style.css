@@ -82,11 +82,20 @@ body {
   max-width: 40rem;
 }
 
+/* Même taille et même interligne que le texte de la fiche photo (#overlay-description). */
 .site-subtitle p {
   margin: 0 0 0.9rem;
   color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.45;
+  font-size: 0.9rem;
+  line-height: 1.38;
+}
+
+@media (max-width: 767px) {
+  .site-subtitle p {
+    font-size: 0.875rem;
+    font: -apple-system-body; /* iPhone : suit le réglage « Taille du texte » ; ailleurs : 14 px */
+    line-height: 1.286;
+  }
 }
 
 .site-subtitle p:last-child {
