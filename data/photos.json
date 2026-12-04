@@ -942,7 +942,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 002.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P063",
@@ -972,7 +976,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 004.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P065",
@@ -1017,7 +1025,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 007.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P068",
@@ -1062,7 +1074,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 010.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P071",
@@ -1077,7 +1093,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 011.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P072",
@@ -1109,6 +1129,7 @@
     "source_filename": "Photo Album 1 - 013.jpeg",
     "featured": false,
     "formats_exclus": [
+      "45x30",
       "60x40"
     ]
   },
@@ -1140,7 +1161,11 @@
     "remaining_large": 5,
     "remaining_10x15": 5,
     "source_filename": "Photo Album 1 - 015.jpeg",
-    "featured": false
+    "featured": false,
+    "formats_exclus": [
+      "45x30",
+      "60x40"
+    ]
   },
   {
     "reference": "P076",
