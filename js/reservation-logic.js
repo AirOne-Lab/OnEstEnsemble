@@ -46,6 +46,54 @@
       .map((s) => s.size_label);
   }
 
+  // Pays proposés (codes ISO) ; les noms français viennent du navigateur.
+  const PAYS = ("AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BL BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU "
+    + "CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GF GH GM GN GP GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS "
+    + "IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MQ MR MT MU MV MW MX "
+    + "MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PM PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR "
+    + "SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WF WS XK YE YT ZA ZM ZW").split(" ");
+  const ZONES = {
+    france: "FR MC AD",
+    suisse_ue: "CH AT BE BG CY CZ DE DK EE ES FI GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK",
+    zone_b: "NO AL BA ME MK RS XK MD UA BY DZ MA TN MR",
+    // Tarif particulier ou non vérifié : aucun montant affiché, il est confirmé par email.
+    aucune: "GB IS LI SM VA GP MQ GF RE YT PM BL MF NC PF WF",
+  };
+
+  function zoneDePays(code) {
+    if (!PAYS.includes(code)) return null;
+    const zone = Object.keys(ZONES).find((z) => ZONES[z].split(" ").includes(code));
+    if (!zone) return "monde";
+    return zone === "aucune" ? null : zone;
+  }
+
+  function nomPays(code) {
+    if (code === "FR") return "France métropolitaine";
+    if (!PAYS.includes(code)) return "";
+    return new Intl.DisplayNames(["fr"], { type: "region" }).of(code);
+  }
+
+  // France, Suisse et Kosovo d'abord, puis tous les autres pays par ordre alphabétique.
+  function listePays() {
+    const enTete = ["FR", "CH", "XK"];
+    const autres = PAYS.filter((code) => !enTete.includes(code)).map((code) => ({ code, nom: nomPays(code) }))
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    return { enTete: enTete.map((code) => ({ code, nom: nomPays(code) })), autres };
+  }
+
+  // Frais de port estimés en euros (champ port de data/sizes.json), ou null sans estimation.
+  function fraisDePort(size, code) {
+    const zone = zoneDePays(code);
+    const montant = zone && size && size.port ? size.port[zone] : null;
+    return entierPositifOuNul(montant) ? montant : null;
+  }
+
+  // Le pays voyage en tête du message : l'API le transmet sans changement, et l'email de réservation l'affiche.
+  function messageAvecDestination(code, montant, message) {
+    const estimation = montant === null ? "" : ` (frais de port estimés : ${montant} €)`;
+    return [`Pays de destination : ${nomPays(code)}${estimation}`, message].filter(Boolean).join("\n\n");
+  }
+
   // Clé de reprise : un nouvel envoi après un délai dépassé ne crée pas de doublon côté serveur.
   function nouvelleCle() {
     if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
@@ -57,6 +105,7 @@
     if (!String(valeurs.nom || "").trim()) erreurs.nom = "Indiquez votre nom.";
     if (!EMAIL.test(String(valeurs.email || "").trim())) erreurs.email = "Indiquez une adresse email valide.";
     if (!valeurs.format) erreurs.format = "Choisissez un format.";
+    if (!valeurs.pays) erreurs.pays = "Indiquez le pays de destination.";
     if (!valeurs.don) erreurs.don = "Choisissez l'association qui recevra le don.";
     if (valeurs.consentement !== true) erreurs.consentement = "Merci de cocher la case pour continuer.";
     return { ok: Object.keys(erreurs).length === 0, erreurs };
@@ -65,7 +114,7 @@
   function lienMailto(contactEmail, photo, valeurs) {
     if (!contactEmail) return null;
     const sujet = `Réservation ${photo.reference} – ${photo.title || ""}`.trim();
-    const corps = `Bonjour,\n\nJe souhaite réserver la photo ${photo.reference}, format ${valeurs.format}.\n\n${valeurs.nom}`;
+    const corps = `Bonjour,\n\nJe souhaite réserver la photo ${photo.reference}, format ${valeurs.format}, à destination de : ${nomPays(valeurs.pays)}.\n\n${valeurs.nom}`;
     return `mailto:${contactEmail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
   }
 
@@ -86,7 +135,8 @@
   }
 
   const api = { appliquerDisponibilites, etatPool, libelleEtat, formatsDeLaPhoto, formatsDisponibles, validerFormulaire,
-    lienMailto, confirmationReservation, nouvelleCle };
+    lienMailto, confirmationReservation, nouvelleCle,
+    zoneDePays, nomPays, listePays, fraisDePort, messageAvecDestination };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   racine.ReservationLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);

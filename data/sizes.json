@@ -1,6 +1,6 @@
 [
-  { "size_label": "10x15", "price": 35, "category": "petit format", "technical_fee": 10, "donation": 25 },
-  { "size_label": "30x20", "price": 65, "category": "grand format", "technical_fee": 22, "donation": 43 },
-  { "size_label": "45x30", "price": 110, "category": "grand format", "technical_fee": 37, "donation": 73 },
-  { "size_label": "60x40", "price": 150, "category": "grand format", "technical_fee": 45, "donation": 105 }
+  { "size_label": "10x15", "price": 35, "category": "petit format", "technical_fee": 10, "donation": 25, "port": { "france": 5, "suisse_ue": 9, "zone_b": 9, "monde": 9 } },
+  { "size_label": "30x20", "price": 65, "category": "grand format", "technical_fee": 22, "donation": 43, "port": { "france": 8, "suisse_ue": 17, "zone_b": 17, "monde": 17 } },
+  { "size_label": "45x30", "price": 110, "category": "grand format", "technical_fee": 37, "donation": 73, "port": { "france": 10, "suisse_ue": 18, "zone_b": 28, "monde": 40 } },
+  { "size_label": "60x40", "price": 150, "category": "grand format", "technical_fee": 45, "donation": 105, "port": { "france": 13, "suisse_ue": 22, "zone_b": 31, "monde": 43 } }
 ]

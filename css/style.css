@@ -746,7 +746,7 @@ body {
 .print-nature,
 .association-mention {
   font-size: 0.9rem;
-  line-height: 1.5;
+  line-height: 1.32;
   color: var(--muted);
   margin: 0 0 0.2rem;
 }
@@ -756,6 +756,7 @@ body {
 }
 
 .association-mention a {
+  white-space: nowrap; /* le nom d'une association ne se coupe pas */
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -823,13 +824,24 @@ body {
   color: var(--muted);
 }
 
-.size-detail span {
+/* Don et frais côte à côte, ou l'un sous l'autre faute de place : le point qui les sépare, posé à gauche du second,
+   sort alors du cadre et disparaît. */
+.size-parts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.85rem;
+  overflow: hidden;
+}
+
+.size-parts span {
+  position: relative;
   white-space: nowrap;
 }
 
-.size-detail span + span::before {
+.size-parts span + span::before {
   content: "·";
-  margin-right: 0.35rem;
+  position: absolute;
+  left: -0.55rem;
 }
 
 /* Prix en caractères sans empattement : dans la police des titres, le « 1 » se lit comme un « l ». */
@@ -841,7 +853,7 @@ body {
   white-space: nowrap;
 }
 
-/* Téléphone : le détail passe sous le format, le prix reste à droite, centré sur les deux lignes. */
+/* Téléphone : le prix reste à droite du format, le détail passe dessous sur toute la largeur. */
 @media (max-width: 520px) {
   .sizes-table,
   .sizes-table tbody {
@@ -851,7 +863,7 @@ body {
   .sizes-table tr {
     display: grid;
     grid-template-columns: 1fr auto;
-    align-items: center;
+    align-items: baseline;
     padding: 0.55rem 0;
     border-bottom: 1px solid var(--border);
   }
@@ -871,28 +883,44 @@ body {
   }
 
   .sizes-table .size-detail {
-    grid-area: 2 / 1;
+    grid-area: 2 / 1 / auto / span 2;
     margin-top: 0.1rem;
   }
 
   .sizes-table .size-price {
-    grid-area: 1 / 2 / span 2 / auto;
+    grid-area: 1 / 2;
   }
 }
 
 /* Formulaire de réservation : champs sobres, un simple trait dessous */
 
 .reservation-form {
-  --champ-bord: #c4c4c0;
+  --champ-bord: #a3a39e;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.2'/%3E%3C/svg%3E");
-  padding-top: 0.6rem; /* pas de trait : l'espace suffit à séparer les tarifs de la réservation */
+  --air-mentions: 1.4rem; /* même espace entre les tarifs et les mentions qu'entre les mentions et la saisie */
 }
 
+/* Sous le dernier tarif, aucune marge propre : tout l'espace vient de --air-mentions. */
+#format-group-small {
+  margin-bottom: 0;
+}
+
+#format-group-small .sizes-table tr:last-child,
+#format-group-small .sizes-table tr:last-child td {
+  padding-bottom: 0;
+}
+
+/* Mentions (réservation, puis port) : un seul paragraphe. Pas de trait : l'espace suffit à le séparer des tarifs. */
 .reservation-intro {
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: 0.9rem; /* même corps et même interligne que .print-nature et .association-mention */
+  line-height: 1.32;
   color: var(--muted);
-  margin: 0 0 1.2rem;
+  margin: var(--air-mentions) 0 calc(var(--air-mentions) * 1.8); /* davantage d'air avant la saisie : elle ressort */
+}
+
+/* Une zone et son montant ne se coupent pas en fin de ligne. */
+.reservation-intro .zone-port {
+  white-space: nowrap;
 }
 
 .field-row {
@@ -911,8 +939,8 @@ body {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-weight: 500;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--text);
 }
 
 .field-label small {
@@ -984,7 +1012,7 @@ body {
   gap: 0.65rem;
   align-items: flex-start;
   font-size: 0.85rem;
-  line-height: 1.45;
+  line-height: 1.32;
   color: var(--muted);
   margin: 0 0 0.25rem;
   cursor: pointer;
@@ -1085,11 +1113,7 @@ body {
   }
 
   .reservation-form {
-    padding-top: 1.1rem;
-  }
-
-  .reservation-intro {
-    margin-bottom: 1rem;
+    --air-mentions: 1.1rem;
   }
 
   .field {
@@ -1122,11 +1146,7 @@ body {
   }
 
   .reservation-form {
-    padding-top: 0.7rem;
-  }
-
-  .reservation-intro {
-    margin-bottom: 0.6rem;
+    --air-mentions: 0.7rem;
   }
 
   .field {
@@ -1162,11 +1182,7 @@ body {
   }
 
   .reservation-form {
-    padding-top: 0.5rem;
-  }
-
-  .reservation-intro {
-    margin-bottom: 0.4rem;
+    --air-mentions: 0.5rem;
   }
 
   .field {

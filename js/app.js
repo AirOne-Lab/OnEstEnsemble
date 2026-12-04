@@ -38,6 +38,8 @@ const reservationError = document.getElementById("resa-erreur");
 const reservationSubmit = document.getElementById("resa-envoyer");
 const reservationFormat = document.getElementById("resa-format");
 const reservationDonation = document.getElementById("resa-don");
+const reservationShipping = document.getElementById("resa-port");
+const reservationCountry = document.getElementById("resa-pays");
 
 const OVERLAY_TRANSITION_MS = 550; // durée du fondu de fermeture de la fiche (voir css : --fiche-fondu)
 const MODAL_TRANSITION_MS = 220;
@@ -281,7 +283,7 @@ const sizeLabel = (label) => `${String(label).replace(/\s*[x×]\s*/i, " × ")} c
 // Une ligne par format : le format, ce que contient le prix (en discret), puis le prix.
 function sizeRow(size) {
   return `<tr><td class="size-name">${escapeHtml(sizeLabel(size.size_label))}</td>`
-    + `<td class="size-detail"><span>${size.donation} € de don</span> <span>~${size.technical_fee} € de frais</span></td>`
+    + `<td class="size-detail"><div class="size-parts"><span>${size.donation} € de don</span><span>~${size.technical_fee} € de frais techniques</span></div></td>`
     + `<td class="size-price">${size.price} €</td></tr>`;
 }
 
@@ -473,7 +475,7 @@ function renderDetail(photo) {
   const associations = window.CONFIG.ASSOCIATIONS || [];
   const links = associations.map((a) => `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.name)}</a>`);
   associationMention.innerHTML = links.length
-    ? `Bénéfices reversés à l'association de votre choix : ${links.join(" ou ")}.`
+    ? `Bénéfices reversés à l'association de votre choix&nbsp;:<br>${links.join(" ou ")}.`
     : "";
 
   const available = isAvailable(photo);
@@ -684,11 +686,32 @@ function fillReservationDonations() {
     associations.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join("");
 }
 
+function fillReservationCountries() {
+  const { enTete, autres } = ReservationLogic.listePays();
+  const option = (pays) => `<option value="${pays.code}">${escapeHtml(pays.nom)}</option>`;
+  reservationCountry.innerHTML = '<option value="">Choisir…</option>' + enTete.map(option).join("")
+    + '<option disabled>──────────</option>' + autres.map(option).join("");
+}
+
+// Frais de port estimés : affichés une fois choisis le format et le pays de destination.
+function renderShipping() {
+  const size = sizes.find((s) => s.size_label === reservationFormat.value);
+  const pays = reservationCountry.value;
+  if (!size || !pays) {
+    reservationShipping.textContent = "Frais de port estimés selon le format et le pays de destination.";
+    return;
+  }
+  const montant = ReservationLogic.fraisDePort(size, pays);
+  reservationShipping.innerHTML = `Frais de port estimés (<span class="zone-port">${escapeHtml(sizeLabel(size.size_label))}</span>, `
+    + `${escapeHtml(ReservationLogic.nomPays(pays))})&nbsp;: <span class="zone-port">${montant === null ? "confirmés par email" : `${montant} €`}</span>.`;
+}
+
 function fillReservationFormats(photo) {
   const formats = ReservationLogic.formatsDisponibles(photo, sizes);
   const previous = reservationFormat.value;
-  reservationFormat.innerHTML = formats.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+  reservationFormat.innerHTML = '<option value="">Choisir…</option>' + formats.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
   if (formats.includes(previous)) reservationFormat.value = previous;
+  renderShipping();
   const none = formats.length === 0;
   reservationForm.hidden = none || !reservationResult.hidden;
   if (none && reservationResult.hidden) {
@@ -755,6 +778,7 @@ function readReservationForm() {
   const data = new FormData(reservationForm);
   return {
     format: data.get("format") || "",
+    pays: data.get("pays") || "",
     don: data.get("don") || "",
     nom: String(data.get("nom") || "").trim(),
     email: String(data.get("email") || "").trim(),
@@ -776,6 +800,7 @@ function openRequestModal() {
     reservationOpenedAt = Date.now();
     reservationKey = ReservationLogic.nouvelleCle();
     fillReservationDonations();
+    fillReservationCountries();
     fillReservationFormats(photo);
     rafraichirDisponibilites().then(() => {
       if (!requestModal.hidden && reservationPhoto === photo && reservationResult.hidden) fillReservationFormats(photo);
@@ -824,6 +849,7 @@ async function submitReservation(event) {
 
   reservationBusy = true;
   reservationSubmit.disabled = true;
+  const port = ReservationLogic.fraisDePort(sizes.find((s) => s.size_label === values.format), values.pays);
   const mailto = ReservationLogic.lienMailto(window.CONFIG.CONTACT_EMAIL, photo, values);
   try {
     const res = await fetch(`${reservationApi()}/reserver`, {
@@ -831,7 +857,7 @@ async function submitReservation(event) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         photo: photo.reference, format: values.format, don: values.don, nom: values.nom, email: values.email,
-        telephone: values.telephone, message: values.message, consentement: true, piege: values.piege, cle: reservationKey,
+        telephone: values.telephone, message: ReservationLogic.messageAvecDestination(values.pays, port, values.message), consentement: true, piege: values.piege, cle: reservationKey,
         duree_saisie_ms: Date.now() - reservationOpenedAt,
       }),
       signal: AbortSignal.timeout(RESERVATION_TIMEOUT_MS),
@@ -1179,6 +1205,8 @@ cartoucheSlot.addEventListener("touchcancel", endSheetDrag, { passive: true });
 
 ctaInterest.addEventListener("click", openRequestModal);
 reservationForm.addEventListener("submit", submitReservation);
+reservationFormat.addEventListener("change", renderShipping);
+reservationCountry.addEventListener("change", renderShipping);
 document.getElementById("modal-close").addEventListener("click", closeRequestModal);
 requestModal.addEventListener("click", (event) => {
   if (event.target === requestModal) closeRequestModal();

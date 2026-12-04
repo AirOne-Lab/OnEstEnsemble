@@ -59,16 +59,16 @@ test("formatsDisponibles ignore les pools à zéro", () => {
   assert.deepEqual(L.formatsDisponibles({ ...PHOTO, remaining_large: 0, remaining_10x15: 0 }, SIZES), []);
 });
 
-const VALIDE = { nom: "Ana Dupont", email: "ana@mail.fr", format: "45x30", don: "surfrider", consentement: true };
+const VALIDE = { nom: "Ana Dupont", email: "ana@mail.fr", format: "45x30", pays: "CH", don: "surfrider", consentement: true };
 
 test("validerFormulaire accepte un formulaire complet", () => {
   assert.deepEqual(L.validerFormulaire(VALIDE), { ok: true, erreurs: {} });
 });
 
 test("validerFormulaire refuse nom vide, email invalide, format absent, consentement non coché", () => {
-  const r = L.validerFormulaire({ nom: "  ", email: "pas-un-email", format: "", don: "", consentement: false });
+  const r = L.validerFormulaire({ nom: "  ", email: "pas-un-email", format: "", pays: "", don: "", consentement: false });
   assert.equal(r.ok, false);
-  assert.deepEqual(Object.keys(r.erreurs).sort(), ["consentement", "don", "email", "format", "nom"]);
+  assert.deepEqual(Object.keys(r.erreurs).sort(), ["consentement", "don", "email", "format", "nom", "pays"]);
   assert.equal(L.validerFormulaire({ ...VALIDE, email: "a@b" }).ok, false);
 });
 
@@ -94,6 +94,39 @@ test("lienMailto encode accents et espaces, et vaut null sans adresse", () => {
   assert.match(sujet, /P006/);
   assert.match(decodeURIComponent(lien.split("body=")[1]), /45x30/);
   assert.match(decodeURIComponent(lien.split("body=")[1]), /Ana Dupont/);
+});
+
+test("zoneDePays range chaque pays, et ne chiffre pas les tarifs particuliers", () => {
+  assert.equal(L.zoneDePays("FR"), "france");
+  assert.equal(L.zoneDePays("CH"), "suisse_ue");
+  assert.equal(L.zoneDePays("DE"), "suisse_ue");
+  assert.equal(L.zoneDePays("MA"), "zone_b");
+  assert.equal(L.zoneDePays("JP"), "monde");
+  assert.equal(L.zoneDePays("GB"), null);
+  assert.equal(L.zoneDePays("RE"), null);
+  assert.equal(L.zoneDePays("??"), null);
+});
+
+test("listePays met la France, la Suisse et le Kosovo en tête, avec les noms français", () => {
+  const { enTete, autres } = L.listePays();
+  assert.deepEqual(enTete.map((p) => p.nom), ["France métropolitaine", "Suisse", "Kosovo"]);
+  assert.ok(autres.length > 190);
+  assert.ok(autres.every((p) => p.nom && p.nom !== p.code), "tous les pays ont un nom");
+  assert.equal(new Set(autres.map((p) => p.code)).size, autres.length);
+});
+
+test("data/sizes.json donne des frais de port estimés pour chaque format et chaque zone", () => {
+  for (const size of require("../../data/sizes.json")) {
+    for (const code of ["FR", "CH", "NO", "JP"]) assert.ok(L.fraisDePort(size, code) > 0, `${size.size_label} ${code}`);
+    assert.equal(L.fraisDePort(size, "GB"), null);
+  }
+  assert.equal(L.fraisDePort(undefined, "FR"), null);
+});
+
+test("messageAvecDestination place le pays en tête et reste sous la limite du serveur", () => {
+  assert.equal(L.messageAvecDestination("CH", 18, "Merci"), "Pays de destination : Suisse (frais de port estimés : 18 €)\n\nMerci");
+  assert.equal(L.messageAvecDestination("GB", null, ""), "Pays de destination : Royaume-Uni");
+  assert.ok(L.messageAvecDestination("VC", 999, "x".repeat(1850)).length <= 2000);
 });
 
 test("confirmationReservation donne les textes fixés avec la date en français", () => {
