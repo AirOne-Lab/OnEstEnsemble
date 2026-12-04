@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5d42f38f">
+  <link rel="stylesheet" href="css/style.css?v=eb59adb5">
 </head>
 <body>
   <div class="page">
@@ -99,8 +99,7 @@
     <div class="modal-content">
       <button class="modal-close" id="modal-close" aria-label="Fermer">&times;</button>
       <h3>Commander un tirage numéroté</h3>
-      <p class="print-nature">Tirage d'art Digigraphie®, papier fine art.</p>
-      <p class="association-mention"></p>
+      <p class="mention-haut"><span class="association-mention"></span> <span>Tirage d'art Digigraphie®, papier fine art, sans cadre.</span> <span>Réservation sans paiement&nbsp;: exemplaire mis de côté 7&nbsp;jours, détails pour l'envoi et IBAN échangés par email.</span></p>
 
       <div class="format-group" id="format-group-large">
         <div class="group-head">
@@ -122,8 +121,11 @@
         </table>
       </div>
 
-      <form id="reservation-form" class="reservation-form" novalidate hidden>
-        <p class="reservation-intro">Réservation sans paiement&nbsp;: exemplaire mis de côté 7&nbsp;jours, puis nous vous écrivons le montant exact, port compris, et les coordonnées pour le virement. Tirage envoyé sans cadre. <span id="resa-port"></span></p>
+      <form id="reservation-form" class="reservation-form" aria-labelledby="resa-titre" novalidate hidden>
+        <div class="resa-titre">
+          <h4 id="resa-titre">Votre réservation</h4>
+          <p>Complétez les champs ci-dessous.</p>
+        </div>
         <div class="field-row">
           <label class="field">
             <span class="field-label">Format</span>
@@ -136,6 +138,7 @@
             <span class="field-error" data-erreur="pays" hidden></span>
           </label>
         </div>
+        <div id="resa-recap" class="resa-recap" aria-live="polite" hidden></div>
         <div class="field-row">
           <label class="field">
             <span class="field-label">Nom</span>
@@ -181,8 +184,8 @@
   </div>
 
   <script src="js/config.js?v=cec151a7"></script>
-  <script src="js/reservation-logic.js?v=b7ac004e"></script>
-  <script src="js/app.js?v=ab4bedff"></script>
+  <script src="js/reservation-logic.js?v=53749234"></script>
+  <script src="js/app.js?v=1c1eed39"></script>
   <!-- Mesure du trafic, sans cookie (GoatCounter). Les visites en local ne sont pas comptées. -->
   <script data-goatcounter="https://airone-lab.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>

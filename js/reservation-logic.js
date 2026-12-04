@@ -88,6 +88,28 @@
     return entierPositifOuNul(montant) ? montant : null;
   }
 
+  // Montant de la commande, tel qu'affiché sous le format et le pays ; null tant qu'aucun format n'est choisi.
+  function recapitulatif(size, code) {
+    if (!size) return null;
+    const port = fraisDePort(size, code);
+    const pays = nomPays(code);
+    const lieu = `(${pays.replace(/ /g, " ")})`; // « (France métropolitaine) » passe à la ligne d'un bloc
+    if (port !== null) return { total: `${size.price + port} €`, detail: `dont ${port} € de frais de port estimés ${lieu}` };
+    return {
+      total: `${size.price} € + port`,
+      detail: pays ? `frais de port ${lieu} confirmés par email` : "frais de port selon le pays de destination",
+    };
+  }
+
+  // Message affiché près du bouton quand des champs manquent, dans l'ordre du formulaire.
+  const CHAMPS = [["format", "format"], ["pays", "pays de destination"], ["nom", "nom"], ["email", "email"],
+    ["don", "association"], ["consentement", "case à cocher"]];
+
+  function resumeErreurs(erreurs) {
+    const noms = CHAMPS.filter(([cle]) => erreurs[cle]).map(([, nom]) => nom);
+    return noms.length ? `À compléter : ${noms.join(", ")}.` : "";
+  }
+
   // Le pays voyage en tête du message : l'API le transmet sans changement, et l'email de réservation l'affiche.
   function messageAvecDestination(code, montant, message) {
     const estimation = montant === null ? "" : ` (frais de port estimés : ${montant} €)`;
@@ -136,7 +158,7 @@
 
   const api = { appliquerDisponibilites, etatPool, libelleEtat, formatsDeLaPhoto, formatsDisponibles, validerFormulaire,
     lienMailto, confirmationReservation, nouvelleCle,
-    zoneDePays, nomPays, listePays, fraisDePort, messageAvecDestination };
+    zoneDePays, nomPays, listePays, fraisDePort, messageAvecDestination, recapitulatif, resumeErreurs };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   racine.ReservationLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);

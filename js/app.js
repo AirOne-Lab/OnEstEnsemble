@@ -38,7 +38,7 @@ const reservationError = document.getElementById("resa-erreur");
 const reservationSubmit = document.getElementById("resa-envoyer");
 const reservationFormat = document.getElementById("resa-format");
 const reservationDonation = document.getElementById("resa-don");
-const reservationShipping = document.getElementById("resa-port");
+const reservationRecap = document.getElementById("resa-recap");
 const reservationCountry = document.getElementById("resa-pays");
 
 const OVERLAY_TRANSITION_MS = 550; // durée du fondu de fermeture de la fiche (voir css : --fiche-fondu)
@@ -475,7 +475,7 @@ function renderDetail(photo) {
   const associations = window.CONFIG.ASSOCIATIONS || [];
   const links = associations.map((a) => `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.name)}</a>`);
   associationMention.innerHTML = links.length
-    ? `Bénéfices reversés à l'association de votre choix&nbsp;:<br>${links.join(" ou ")}.`
+    ? `Bénéfices intégralement reversés à l'association de votre choix&nbsp;: ${links.join(" ou ")}.`
     : "";
 
   const available = isAvailable(photo);
@@ -693,17 +693,29 @@ function fillReservationCountries() {
     + '<option disabled>──────────</option>' + autres.map(option).join("");
 }
 
-// Frais de port estimés : affichés une fois choisis le format et le pays de destination.
-function renderShipping() {
+// Montant de la commande : sous le format et le pays, affiché dès qu'un format est choisi.
+function renderRecap() {
   const size = sizes.find((s) => s.size_label === reservationFormat.value);
-  const pays = reservationCountry.value;
-  if (!size || !pays) {
-    reservationShipping.textContent = "Frais de port estimés selon le format et le pays de destination.";
+  const recap = ReservationLogic.recapitulatif(size, reservationCountry.value);
+  reservationRecap.hidden = !recap;
+  if (!recap) {
+    reservationRecap.textContent = "";
     return;
   }
-  const montant = ReservationLogic.fraisDePort(size, pays);
-  reservationShipping.innerHTML = `Frais de port estimés (<span class="zone-port">${escapeHtml(sizeLabel(size.size_label))}</span>, `
-    + `${escapeHtml(ReservationLogic.nomPays(pays))})&nbsp;: <span class="zone-port">${montant === null ? "confirmés par email" : `${montant} €`}</span>.`;
+  reservationRecap.innerHTML = `<span class="recap-total">Total estimé&nbsp;: ${escapeHtml(recap.total)}</span>`
+    + `<span class="recap-detail">${escapeHtml(recap.detail)}</span>`;
+}
+
+// Fait défiler la fenêtre « Commander », juste ce qu'il faut, pour que le bas de l'élément soit visible.
+function montrerDansLaFenetre(element) {
+  const fenetre = requestModal.querySelector(".modal-content");
+  const depasse = element.getBoundingClientRect().bottom + 16 - fenetre.getBoundingClientRect().bottom;
+  if (depasse > 0) fenetre.scrollBy({ top: depasse, behavior: "smooth" });
+}
+
+function onOrderChoice() {
+  renderRecap();
+  if (!reservationRecap.hidden) montrerDansLaFenetre(reservationRecap);
 }
 
 function fillReservationFormats(photo) {
@@ -711,7 +723,7 @@ function fillReservationFormats(photo) {
   const previous = reservationFormat.value;
   reservationFormat.innerHTML = '<option value="">Choisir…</option>' + formats.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
   if (formats.includes(previous)) reservationFormat.value = previous;
-  renderShipping();
+  renderRecap();
   const none = formats.length === 0;
   reservationForm.hidden = none || !reservationResult.hidden;
   if (none && reservationResult.hidden) {
@@ -759,6 +771,7 @@ function showReservationError(text, mailto) {
     reservationError.append(" Vous pouvez aussi ", link, ".");
   }
   reservationError.hidden = false;
+  montrerDansLaFenetre(reservationSubmit); // le message est juste au-dessus du bouton : les deux restent à l'écran
 }
 
 function resetReservationForm() {
@@ -845,7 +858,10 @@ async function submitReservation(event) {
     el.textContent = message || "";
     el.hidden = !message;
   });
-  if (!verdict.ok) return;
+  if (!verdict.ok) {
+    showReservationError(ReservationLogic.resumeErreurs(verdict.erreurs));
+    return;
+  }
 
   reservationBusy = true;
   reservationSubmit.disabled = true;
@@ -1205,8 +1221,8 @@ cartoucheSlot.addEventListener("touchcancel", endSheetDrag, { passive: true });
 
 ctaInterest.addEventListener("click", openRequestModal);
 reservationForm.addEventListener("submit", submitReservation);
-reservationFormat.addEventListener("change", renderShipping);
-reservationCountry.addEventListener("change", renderShipping);
+reservationFormat.addEventListener("change", onOrderChoice);
+reservationCountry.addEventListener("change", onOrderChoice);
 document.getElementById("modal-close").addEventListener("click", closeRequestModal);
 requestModal.addEventListener("click", (event) => {
   if (event.target === requestModal) closeRequestModal();

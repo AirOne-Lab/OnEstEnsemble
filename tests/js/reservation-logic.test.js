@@ -129,6 +129,20 @@ test("messageAvecDestination place le pays en tête et reste sous la limite du s
   assert.ok(L.messageAvecDestination("VC", 999, "x".repeat(1850)).length <= 2000);
 });
 
+test("recapitulatif additionne le tirage et le port estimé", () => {
+  const size = { size_label: "45x30", price: 110, port: { france: 10, suisse_ue: 18, zone_b: 28, monde: 40 } };
+  assert.equal(L.recapitulatif(undefined, "CH"), null);
+  assert.deepEqual(L.recapitulatif(size, "CH"), { total: "128 €", detail: "dont 18 € de frais de port estimés (Suisse)" });
+  assert.deepEqual(L.recapitulatif(size, ""), { total: "110 € + port", detail: "frais de port selon le pays de destination" });
+  assert.deepEqual(L.recapitulatif(size, "GB"), { total: "110 € + port", detail: "frais de port (Royaume-Uni) confirmés par email" });
+});
+
+test("resumeErreurs nomme les champs à compléter dans l'ordre du formulaire", () => {
+  const { erreurs } = L.validerFormulaire({ nom: "", email: "", format: "45x30", pays: "", don: "surfrider", consentement: false });
+  assert.equal(L.resumeErreurs(erreurs), "À compléter : pays de destination, nom, email, case à cocher.");
+  assert.equal(L.resumeErreurs({}), "");
+});
+
 test("confirmationReservation donne les textes fixés avec la date en français", () => {
   assert.deepEqual(L.confirmationReservation({ id: "R-0007", expire_le: "2026-11-21T10:00:00Z" }), {
     titre: "Réservation enregistrée",

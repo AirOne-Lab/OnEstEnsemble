@@ -705,7 +705,9 @@ body {
   background: #fff;
   color: var(--text);
   border-radius: 8px;
-  padding: 2rem;
+  --marge-x: 2rem;
+  --marge-bas: 2rem;
+  padding: 2rem var(--marge-x) var(--marge-bas);
   width: 100%;
   max-width: 540px;
   max-height: 90vh;
@@ -743,20 +745,15 @@ body {
   margin: 0 1.5rem 0.4rem 0;
 }
 
-.print-nature,
-.association-mention {
+/* Sous le titre, un seul paragraphe : les associations, la nature du tirage, puis les conditions de réservation. */
+.mention-haut {
   font-size: 0.9rem;
   line-height: 1.32;
   color: var(--muted);
-  margin: 0 0 0.2rem;
-}
-
-.association-mention {
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
 }
 
 .association-mention a {
-  white-space: nowrap; /* le nom d'une association ne se coupe pas */
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -892,12 +889,39 @@ body {
   }
 }
 
-/* Formulaire de réservation : champs sobres, un simple trait dessous */
+/* Formulaire de réservation : une zone au fond de l'accueil jusqu'aux bords de la fenêtre, des champs encadrés.
+   La saisie se distingue ainsi des tarifs : on voit qu'il y a quelque chose à remplir. */
 
 .reservation-form {
-  --champ-bord: #a3a39e;
+  --zone-fond: var(--bg); /* la couleur de fond de l'accueil */
+  --champ-fond: #fff;
+  --champ-bord: #c9c9c4;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.2'/%3E%3C/svg%3E");
-  --air-mentions: 1.4rem; /* même espace entre les tarifs et les mentions qu'entre les mentions et la saisie */
+  --air-mentions: 1.4rem; /* base de l'air entre les tarifs et la saisie, réduite sur les écrans peu hauts */
+  flex: 1 0 auto;
+  margin: calc(var(--air-mentions) * 1.8) calc(-1 * var(--marge-x)) calc(-1 * var(--marge-bas));
+  padding: calc(var(--air-mentions) * 1.25) var(--marge-x) var(--marge-bas);
+  background: var(--zone-fond);
+  border-top: 1px solid var(--border); /* le fond est très proche du blanc : un trait fin délimite la zone */
+}
+
+.resa-titre {
+  margin-bottom: 1rem;
+}
+
+.resa-titre h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.resa-titre p {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.32;
+  color: var(--muted);
 }
 
 /* Sous le dernier tarif, aucune marge propre : tout l'espace vient de --air-mentions. */
@@ -910,17 +934,27 @@ body {
   padding-bottom: 0;
 }
 
-/* Mentions (réservation, puis port) : un seul paragraphe. Pas de trait : l'espace suffit à le séparer des tarifs. */
-.reservation-intro {
-  font-size: 0.9rem; /* même corps et même interligne que .print-nature et .association-mention */
+/* Montant de la commande, sous le format et le pays : « Total estimé : 128 € » d'un seul tenant, détail discret dessous. */
+.resa-recap {
+  margin: -0.2rem 0 1.4rem;
   line-height: 1.32;
-  color: var(--muted);
-  margin: var(--air-mentions) 0 calc(var(--air-mentions) * 1.8); /* davantage d'air avant la saisie : elle ressort */
+  font-variant-numeric: tabular-nums;
 }
 
-/* Une zone et son montant ne se coupent pas en fin de ligne. */
-.reservation-intro .zone-port {
-  white-space: nowrap;
+.recap-total,
+.recap-detail {
+  display: block;
+}
+
+.recap-total {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.recap-detail {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .field-row {
@@ -959,12 +993,11 @@ body {
 .field textarea {
   display: block;
   width: 100%;
-  margin: 0.1rem 0 0;
-  padding: 0.35rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--champ-bord);
-  border-radius: 0;
-  background-color: transparent;
+  margin: 0.3rem 0 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--champ-bord);
+  border-radius: 4px;
+  background-color: var(--champ-fond);
   color: var(--text);
   font-family: inherit;
   font-size: 1rem; /* 16 px : pas de zoom automatique sur iPhone */
@@ -975,36 +1008,28 @@ body {
 }
 
 .field select {
-  padding-right: 1.5rem;
+  padding-right: 2rem;
   background-image: var(--chevron);
   background-repeat: no-repeat;
-  background-position: right 0.15rem center;
+  background-position: right 0.7rem center;
   background-size: 0.7rem;
   cursor: pointer;
 }
 
-/* Message : un vrai cadre, plus grand que les champs d'une ligne. */
+/* Message : plus grand que les champs d'une ligne. */
 .field textarea {
   resize: none;
   field-sizing: content; /* grandit avec le texte saisi */
   min-height: 6rem;
   max-height: 12rem;
-  margin-top: 0.35rem;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--champ-bord);
-  border-radius: 4px;
 }
 
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-bottom-color: var(--text);
-  box-shadow: 0 1px 0 var(--text);
-}
-
-.field textarea:focus {
-  box-shadow: none; /* le cadre foncé suffit */
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
 }
 
 .field-consent {
@@ -1119,20 +1144,26 @@ body {
   .field {
     margin-bottom: 0.85rem;
   }
+
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field select,
+  .field textarea {
+    margin-top: 0.2rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
 }
 
 /* Écrans peu hauts : le formulaire tient encore sans défiler */
 @media (min-width: 1024px) and (max-height: 780px) {
-  .print-nature {
-    display: none;
-  }
-
   #request-modal .modal-content {
     padding-top: 1.5rem;
     padding-bottom: 1rem;
   }
 
-  .association-mention {
+  .mention-haut {
     margin-bottom: 0.8rem;
   }
 
@@ -1177,7 +1208,7 @@ body {
     margin-bottom: 0.35rem;
   }
 
-  .association-mention {
+  .mention-haut {
     margin-bottom: 0.5rem;
   }
 
@@ -1228,7 +1259,8 @@ body {
   }
 
   .reservation-form {
-    --champ-bord: #555;
+    --champ-fond: #1c1c1c;
+    --champ-bord: #4c4c4c;
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2f2f2' stroke-width='1.2'/%3E%3C/svg%3E");
   }
 
@@ -1734,7 +1766,11 @@ body {
     height: 100%;
     max-height: none;
     border-radius: 0;
-    padding: 2rem 2.5rem 1.5rem;
+    --marge-x: 2.5rem;
+    --marge-bas: 1.5rem;
+    padding: 2rem var(--marge-x) var(--marge-bas);
+    display: flex; /* colonne : sur un grand écran, la zone teintée descend jusqu'en bas du panneau */
+    flex-direction: column;
     transform: translateX(100%);
     box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
     transition: transform var(--volet-duree) var(--volet-courbe);
