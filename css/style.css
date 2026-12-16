@@ -1,0 +1,1993 @@
+:root {
+  --volet-duree: 0.38s;
+  --volet-courbe: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --lignes-replie: 3;
+  --cartouche-reduit: 4rem; /* hauteur du bandeau réduit (voir aussi le bloc téléphone) */
+  --bg: #fafaf8;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --border: #e2e2e0;
+  --surface: #fff;
+  --highlight: #f0f0ec;
+  --separator: #bdbdb8;
+  --overlay-bg: #0a0a0a;
+  --radius: 2px;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Fiche photo ouverte : la page derrière devient sombre. Sur iPhone, la barre de Safari est translucide et la fiche
+   s'arrête au-dessus d'elle : sans cela, on voyait la galerie claire en bande grise sous la fiche. */
+html,
+body {
+  transition: background-color 0.55s ease;
+}
+
+html {
+  background-color: var(--bg);
+}
+
+html.fiche-ouverte,
+html.fiche-ouverte body {
+  background-color: var(--overlay-bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.page {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.site-header {
+  padding: 3.5rem 0 0.5rem;
+}
+
+.site-header h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 3rem;
+  margin: 0;
+}
+
+.site-subtitle {
+  margin: 1rem 0 0;
+  max-width: 40rem;
+}
+
+/* Même taille et même interligne que le texte de la fiche photo (#overlay-description). */
+.site-subtitle p {
+  margin: 0 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.38;
+}
+
+@media (max-width: 767px) {
+  .site-subtitle p {
+    font-size: 0.875rem;
+    font: -apple-system-body; /* iPhone : suit le réglage « Taille du texte » ; ailleurs : 14 px */
+    line-height: 1.286;
+  }
+}
+
+.site-subtitle p:last-child {
+  margin-bottom: 0;
+}
+
+.site-subtitle a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Barre de la galerie : les chapitres, puis « Lieu », séparé d'eux par un filet. */
+.gallery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.9rem 1.25rem;
+  padding: 1.75rem 0 2.5rem;
+}
+
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+
+/* Menu « Lieu » : même typographie que les chapitres, un peu à l'écart car il filtre au lieu de faire défiler. */
+.place-filter {
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--separator);
+}
+
+/* Sans chapitres affichés, rien à séparer. */
+.chapter-nav[hidden] + .place-filter {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.chapter-nav a,
+.place-button,
+.place-option {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.place-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0 0.15rem;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.place-button:hover,
+.place-button[aria-expanded="true"],
+.place-button.is-filtered {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+/* Chevron : deux bords d'un carré pivoté, il se retourne à l'ouverture. */
+.place-button::after {
+  content: "";
+  width: 0.35rem;
+  height: 0.35rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.place-button[aria-expanded="true"]::after {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.place-list {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  padding: 0.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.place-option {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 1.25rem;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-list.is-flipped {
+  left: auto;
+  right: 0;
+}
+
+.place-option:hover,
+.place-option:focus-visible {
+  background: var(--highlight);
+  color: var(--text);
+  outline: none;
+}
+
+.place-option[aria-selected="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chapter-nav a {
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 0.15rem;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.chapter-nav a:hover {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.chapter-nav a.chapter-nav-featured {
+  font-weight: 700;
+  color: #1b4b5a;
+}
+
+.chapter-nav a.chapter-nav-featured:hover {
+  color: #1b4b5a;
+  border-bottom-color: #1b4b5a;
+}
+
+.chapter-section {
+  margin-bottom: 7.5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.chapter-section:last-child {
+  margin-bottom: 3rem;
+}
+
+.chapter-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 2rem;
+  margin: 0 0 1.5rem;
+}
+
+.chapter-title-featured {
+  color: #1b4b5a;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.thumb {
+  position: relative;
+  border: none;
+  padding: 0;
+  font: inherit; /* un bouton n'hérite pas de la police : sans cela les titres s'affichent en Arial */
+  cursor: pointer;
+  background: #eee;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Au survol : léger zoom sur la photo, départ immédiat puis longue arrivée en douceur ; le titre apparaît en fondu. */
+.thumb:hover img {
+  transform: scale(1.035);
+}
+
+.thumb-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent 75%);
+  color: #fff;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+
+.thumb-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.thumb-location {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  font-weight: 300;
+  line-height: 1.35;
+  margin-top: 0.25rem;
+  opacity: 0.9;
+}
+
+.thumb:hover .thumb-overlay,
+.thumb:focus-visible .thumb-overlay {
+  opacity: 1;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 4rem 1rem;
+}
+
+/* Vue détail plein écran */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  opacity: 0;
+  --fiche-fondu: 0.55s; /* fermeture : plus lente que l'ouverture, le noir se dissout dans la page */
+  transition: opacity var(--fiche-fondu) ease;
+}
+
+.overlay.is-open {
+  --fiche-fondu: 0.3s;
+  opacity: 1;
+}
+
+.overlay-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  flex-shrink: 0;
+  max-height: 5rem;
+  transition: max-height 0.35s ease, padding 0.35s ease, opacity 0.25s ease;
+}
+
+.overlay-position {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.4); /* numéro et compteur : un gris foncé, discret sur le noir */
+}
+
+.overlay-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.overlay-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.overlay-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0.5rem 0.5rem 1.75rem; /* la photo respire au-dessus du cartouche */
+  transition: padding 0.35s ease;
+}
+
+.overlay-image-wrap {
+  transition: transform var(--volet-duree) var(--volet-courbe); /* la photo monte avec le bandeau (voir shiftPhoto) */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+
+#overlay-image {
+  max-width: 100%;
+  max-height: 100%; /* limitée à l'espace réservé à la photo : jamais coupée par le cartouche */
+  object-fit: contain;
+  transition: opacity 0.3s ease-in-out;
+}
+
+/* Fondu enchaîné : la nouvelle photo apparaît pendant que l'ancienne (une copie « fantôme ») disparaît. */
+#overlay-image.is-entering {
+  opacity: 0;
+  transition: none;
+}
+
+.overlay-ghost {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.overlay-ghost.is-leaving {
+  opacity: 0;
+}
+
+/* Le texte du cartouche passe au noir puis réapparaît (voir showNext). */
+.overlay-cartouche > *:not(.cartouche-handle) {
+  transition: opacity 0.32s ease-out 0.08s; /* réapparaît légèrement après la photo */
+}
+
+/* La colonne Tirages / Commander garde en plus ses transitions de mise en page (marge, espacement, fond) : sans cette ligne,
+   la règle ci-dessus (plus spécifique) les écraserait. */
+.overlay-cartouche > .overlay-footer-right {
+  transition: opacity 0.32s ease-out 0.08s, gap var(--volet-duree) var(--volet-courbe), margin var(--volet-duree) var(--volet-courbe),
+    padding var(--volet-duree) var(--volet-courbe), background-color var(--volet-duree) var(--volet-courbe), border-color var(--volet-duree) var(--volet-courbe);
+}
+
+.overlay-cartouche.is-changing > *:not(.cartouche-handle) {
+  opacity: 0; /* le texte passe au noir */
+  transition: opacity 0.18s ease-in;
+}
+
+.overlay-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.4);
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.8rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.25s ease;
+  z-index: 5;
+}
+
+.overlay-arrow:hover {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.overlay-arrow-left {
+  left: 0.5rem;
+}
+
+.overlay-arrow-right {
+  right: 0.5rem;
+}
+
+.overlay-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Cartouche : bandeau sur toute la largeur, texte aligné à gauche avec une marge élégante. */
+/* Emplacement du cartouche : garde sa place quand le volet se déplie par-dessus la photo. */
+.overlay-cartouche-slot {
+  --cartouche-hauteur: 10.75rem; /* hauteur FIXE : le titre reste au même endroit d'une photo à l'autre */
+  height: min(var(--cartouche-hauteur), 45vh); /* jamais plus de 45 % de l'écran (téléphone en paysage) */
+  transition: height 0.35s ease;
+  position: relative;
+  z-index: 6; /* au-dessus des flèches (z-index 5) : le volet ne les laisse plus se superposer au texte */
+  flex-shrink: 0;
+}
+
+.overlay-cartouche {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  transition: height var(--volet-duree) var(--volet-courbe), box-shadow var(--volet-duree) var(--volet-courbe), padding var(--volet-duree) var(--volet-courbe), gap var(--volet-duree) var(--volet-courbe);
+  overflow-y: auto; /* sécurité : si un texte dépasse, il défile au lieu d'être coupé */
+  scrollbar-gutter: stable; /* la barre de défilement ne décale jamais le texte */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0); /* même forme que l'état déplié, transparente : l'ombre se fond au lieu d'apparaître d'un coup */
+  align-items: flex-start; /* titre et tirages ancrés en haut : position identique pour toutes les photos */
+  width: 100%;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem) 0.8rem;
+  background: #141414; /* même gris plein dans tous les états (normal, volet, réduit) */
+}
+
+.overlay-footer-left {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#overlay-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: 0;
+  /* le titre rétrécit / grandit en douceur entre le bandeau déployé et le bandeau réduit */
+  transition: font-size var(--volet-duree) var(--volet-courbe), line-height var(--volet-duree) var(--volet-courbe);
+}
+
+.overlay-meta {
+  margin: 0.3rem 0 0;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Le texte est IDENTIQUE replié ou déplié (taille, interligne, couleur, largeur) : seul le nombre de lignes visibles change. */
+#overlay-description {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 72rem; /* le texte occupe toute la largeur disponible du bandeau, plafonné sur très grand écran */
+  line-height: var(--interligne, 1.38);
+}
+
+#overlay-description p {
+  margin: 0;
+}
+
+#overlay-description p + p {
+  margin-top: 0.7em; /* entre paragraphes : un espace visible, en plus de l'interligne */
+}
+
+/* Replié : lignes continues, pour que la coupure tombe toujours entre deux lignes. */
+#overlay-description.is-collapsed p + p {
+  margin-top: 0;
+}
+
+/* Description longue : 5 lignes puis « Lire la suite » ; dépliée, elle défile dans un bloc de hauteur limitée
+   pour ne jamais écraser la photo. */
+/* Replié : N lignes (--lignes-replie). Coupure par hauteur : elle s'anime en douceur avec le volet. */
+#overlay-description.is-collapsed {
+  max-height: calc(var(--lignes-replie) * var(--interligne, 1.38) * 1em);
+  overflow: hidden;
+}
+
+#overlay-description.is-animating {
+  overflow: hidden;
+  transition: max-height var(--volet-duree) var(--volet-courbe);
+}
+
+
+
+/* Volet déplié : il passe PAR-DESSUS la photo, qui garde sa taille. */
+.overlay-cartouche.is-expanded {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 62vh;
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0.55);
+}
+
+.overlay-cartouche.is-expanded.is-closing {
+  box-shadow: 0 -24px 48px rgba(0, 0, 0, 0);
+}
+
+
+.description-toggle {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.overlay-footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  transition: gap var(--volet-duree) var(--volet-courbe), margin var(--volet-duree) var(--volet-courbe), padding var(--volet-duree) var(--volet-courbe),
+    background-color var(--volet-duree) var(--volet-courbe), border-color var(--volet-duree) var(--volet-courbe);
+}
+
+.overlay-availability {
+  text-align: left;
+}
+
+.availability-heading {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0 0 0.3rem;
+}
+
+.availability-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+}
+
+.availability-list li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Puce : un tiret très fin */
+.availability-list li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  font-weight: 200;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.availability-list li.is-sold-out {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.cta {
+  background: #fff;
+  color: #111;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cta:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.badge-sold-out {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+/* Formulaire de demande */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.modal.is-open {
+  opacity: 1;
+}
+
+.modal.is-open .modal-content {
+  transform: scale(1);
+}
+
+.modal-content {
+  --text: #3d3d3d; /* fenêtre de commande : un gris foncé, moins dense que le noir */
+  background: #fff;
+  color: var(--text);
+  border-radius: 8px;
+  --marge-x: 2rem;
+  --marge-bas: 2rem;
+  padding: 2rem var(--marge-x) var(--marge-bas);
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  transform: scale(0.96);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+.modal-content h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  margin: 0 1.5rem 0.4rem 0;
+}
+
+/* Sous le titre, un seul paragraphe : les associations, la nature du tirage, puis les conditions de réservation. */
+.mention-haut {
+  font-size: 0.9rem;
+  line-height: 1.32;
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+}
+
+.association-mention a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.format-group {
+  margin-bottom: 1.4rem;
+  transition: opacity 0.2s ease;
+}
+
+.format-group.is-sold-out {
+  opacity: 0.45;
+}
+
+/* Formats et prix : un titre de groupe (disponibilité à droite), puis une ligne par format. */
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--text);
+}
+
+.format-group h4 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text);
+  margin: 0;
+}
+
+.group-availability {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.sizes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sizes-table td {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: baseline;
+}
+
+/* Pas de filet sous la dernière ligne : il faisait « deux barres » avec le filet du formulaire juste en dessous. */
+.sizes-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.sizes-table .size-name {
+  width: 6.25rem; /* colonnes alignées d'un tableau à l'autre */
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.sizes-table .size-detail {
+  font-size: 0.74rem; /* tient sur une ligne dans le panneau de droite */
+  color: var(--muted);
+}
+
+/* Don et frais côte à côte, ou l'un sous l'autre faute de place : le point qui les sépare, posé à gauche du second,
+   sort alors du cadre et disparaît. */
+.size-parts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.85rem;
+  overflow: hidden;
+}
+
+.size-parts span {
+  position: relative;
+  white-space: nowrap;
+}
+
+.size-parts span + span::before {
+  content: "·";
+  position: absolute;
+  left: -0.55rem;
+}
+
+/* Prix en caractères sans empattement : dans la police des titres, le « 1 » se lit comme un « l ». */
+.sizes-table .size-price {
+  padding-left: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Téléphone : le prix reste à droite du format, le détail passe dessous sur toute la largeur. */
+@media (max-width: 520px) {
+  .sizes-table,
+  .sizes-table tbody {
+    display: block;
+  }
+
+  .sizes-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sizes-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .sizes-table tr td {
+    padding: 0;
+    border: 0;
+  }
+
+  .sizes-table .size-name {
+    grid-area: 1 / 1;
+    width: auto;
+  }
+
+  .sizes-table .size-detail {
+    grid-area: 2 / 1 / auto / span 2;
+    margin-top: 0.1rem;
+  }
+
+  .sizes-table .size-price {
+    grid-area: 1 / 2;
+  }
+}
+
+/* Formulaire de réservation : une zone au fond de l'accueil jusqu'aux bords de la fenêtre, des champs encadrés.
+   La saisie se distingue ainsi des tarifs : on voit qu'il y a quelque chose à remplir. */
+
+.reservation-form {
+  --zone-fond: var(--bg); /* la couleur de fond de l'accueil */
+  --champ-fond: #fff;
+  --champ-bord: #c9c9c4;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.2'/%3E%3C/svg%3E");
+  --air-mentions: 1.4rem; /* base de l'air entre les tarifs et la saisie, réduite sur les écrans peu hauts */
+  flex: 1 0 auto;
+  margin: calc(var(--air-mentions) * 1.8) calc(-1 * var(--marge-x)) calc(-1 * var(--marge-bas));
+  padding: calc(var(--air-mentions) * 1.25) var(--marge-x) var(--marge-bas);
+  background: var(--zone-fond);
+  border-top: 1px solid var(--border); /* le fond est très proche du blanc : un trait fin délimite la zone */
+}
+
+.resa-titre {
+  margin-bottom: 1rem;
+}
+
+.resa-titre h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.resa-titre p {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.32;
+  color: var(--muted);
+}
+
+/* Sous le dernier tarif, aucune marge propre : tout l'espace vient de --air-mentions. */
+#format-group-small {
+  margin-bottom: 0;
+}
+
+#format-group-small .sizes-table tr:last-child,
+#format-group-small .sizes-table tr:last-child td {
+  padding-bottom: 0;
+}
+
+/* Montant de la commande, sous le format et le pays : « Total estimé : 128 € » d'un seul tenant, détail discret dessous. */
+.resa-recap {
+  margin: -0.2rem 0 1.4rem;
+  line-height: 1.32;
+  font-variant-numeric: tabular-nums;
+}
+
+.recap-total,
+.recap-detail {
+  display: block;
+}
+
+.recap-total {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.recap-detail {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5rem;
+}
+
+.field {
+  display: block;
+  margin: 0 0 1rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.field-label small {
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 0.4rem;
+  opacity: 0.8;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  margin: 0.3rem 0 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--champ-bord);
+  border-radius: 4px;
+  background-color: var(--champ-fond);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem; /* 16 px : pas de zoom automatique sur iPhone */
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field select {
+  padding-right: 2rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 0.7rem;
+  cursor: pointer;
+}
+
+/* Message : plus grand que les champs d'une ligne. */
+.field textarea {
+  resize: none;
+  field-sizing: content; /* grandit avec le texte saisi */
+  min-height: 6rem;
+  max-height: 12rem;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.field-consent {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  line-height: 1.32;
+  color: var(--muted);
+  margin: 0 0 0.25rem;
+  cursor: pointer;
+}
+
+.field-consent input {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--text);
+}
+
+.field-piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.field-error,
+.form-error {
+  display: block;
+  font-size: 0.8rem;
+  color: #9b2c2c;
+  margin: 0.35rem 0 0;
+}
+
+.form-error {
+  margin-bottom: 1rem;
+}
+
+.form-error a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.resa-bouton {
+  display: block;
+  width: 100%;
+  margin-top: 0.9rem;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.resa-bouton:hover:not([disabled]) {
+  opacity: 0.85;
+}
+
+.resa-bouton[disabled] {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.reservation-resultat {
+  font-size: 1rem; /* sans-serif : le « 1 » du serif se confond avec un « l » dans la date */
+  line-height: 1.6;
+  margin: 0.5rem 0 1rem;
+}
+
+.reservation-resultat a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#tally-iframe {
+  width: 100%;
+  height: 480px;
+  border: none;
+}
+
+/* Panneau de commande sur ordinateur : l'espacement aéré ne tient sans défiler qu'à partir d'environ 945 px de haut ;
+   en dessous, on garde l'ancien espacement (plus serré) pour que « Réserver » reste visible aussi longtemps que possible. */
+@media (min-width: 1024px) and (max-height: 939px) {
+  .format-group {
+    margin-bottom: 0.85rem;
+  }
+
+  .group-head {
+    padding-bottom: 0.25rem;
+  }
+
+  .sizes-table td {
+    padding-top: 0.32rem;
+    padding-bottom: 0.32rem;
+  }
+
+  .reservation-form {
+    --air-mentions: 1.1rem;
+  }
+
+  .field {
+    margin-bottom: 0.85rem;
+  }
+
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field select,
+  .field textarea {
+    margin-top: 0.2rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+}
+
+/* Écrans peu hauts : le formulaire tient encore sans défiler */
+@media (min-width: 1024px) and (max-height: 780px) {
+  #request-modal .modal-content {
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .mention-haut {
+    margin-bottom: 0.8rem;
+  }
+
+  .sizes-table td {
+    padding-top: 0.22rem;
+    padding-bottom: 0.22rem;
+  }
+
+  .format-group {
+    margin-bottom: 0.55rem;
+  }
+
+  .reservation-form {
+    --air-mentions: 0.7rem;
+  }
+
+  .field {
+    margin-bottom: 0.45rem;
+  }
+
+  .field textarea {
+    min-height: 3.85rem;
+  }
+
+  .resa-bouton {
+    margin-top: 0.6rem;
+  }
+}
+
+/* Écrans très peu hauts : on resserre encore pour garder « Réserver » visible. */
+@media (min-width: 1024px) and (max-height: 720px) {
+  #request-modal .modal-content {
+    padding-top: 0.9rem;
+  }
+
+  .sizes-table td {
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+  }
+
+  .format-group {
+    margin-bottom: 0.35rem;
+  }
+
+  .mention-haut {
+    margin-bottom: 0.5rem;
+  }
+
+  .reservation-form {
+    --air-mentions: 0.5rem;
+  }
+
+  .field {
+    margin-bottom: 0.25rem;
+  }
+
+  .field textarea {
+    min-height: 3.2rem;
+  }
+
+  .resa-bouton {
+    margin-top: 0.4rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content h3 {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --text: #f2f2f2;
+    --muted: #999;
+    --border: #333;
+    --surface: #1c1c1c;
+    --highlight: #2a2a2a;
+    --separator: #4a4a4a;
+  }
+
+  .modal-content {
+    --text: #dadada;
+    background: #1c1c1c;
+    color-scheme: dark; /* case à cocher, liste déroulante et barre de défilement natives en sombre */
+  }
+
+  .reservation-form {
+    --champ-fond: #1c1c1c;
+    --champ-bord: #4c4c4c;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2f2f2' stroke-width='1.2'/%3E%3C/svg%3E");
+  }
+
+  .field-error,
+  .form-error {
+    color: #e08a8a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 0 1.1rem;
+  }
+
+  .site-header h1 {
+    font-size: 2.2rem;
+  }
+
+  .chapter-title {
+    font-size: 1.6rem;
+  }
+
+  /* Chapitres et « Lieu » tiennent sur une seule ligne. */
+  .gallery-bar {
+    column-gap: 0.6rem;
+  }
+
+  .chapter-nav {
+    column-gap: 0.55rem;
+  }
+
+  .chapter-nav a,
+  .place-button {
+    letter-spacing: 0.05em;
+  }
+
+  .place-filter {
+    padding-left: 0.6rem;
+  }
+
+  .chapter-section {
+    margin-bottom: 5rem;
+  }
+
+  .overlay-arrow {
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 1.4rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .overlay-topbar {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .overlay-stage {
+    padding: 0.75rem 2rem 2.25rem;
+  }
+
+    .overlay-footer {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  .overlay-footer-right {
+    flex-shrink: 0;
+  }
+
+  #overlay-title {
+    font-size: 1.6rem;
+  }
+}
+
+
+/* ---------- Poignée : réduit le bandeau à une fine barre (titre + Commander) ---------- */
+.cartouche-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5rem;
+  height: 1.6rem;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.cartouche-handle::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 3px;
+  margin-left: -1.125rem;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.32);
+  transition: background 0.2s ease, transform 0.3s ease;
+}
+
+.cartouche-handle:hover::before,
+.cartouche-handle:focus-visible::before {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.cartouche-more,
+.overlay-availability {
+  overflow: hidden;
+  max-height: 40rem;
+  transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.35s ease;
+}
+
+.overlay-cartouche-slot.is-minimized {
+  --cartouche-hauteur: var(--cartouche-reduit);
+}
+
+/* Pendant que le doigt tire le bandeau : il suit sans animation et sans barre de défilement
+   (les fondus des tirages et de « Commander » suivent eux aussi le doigt, voir renderSheet). */
+.overlay-cartouche-slot.is-dragging,
+.overlay-cartouche-slot.is-dragging * {
+  transition: none !important;
+}
+
+/* Texte coupé : la dernière ligne s'estompe, pour montrer qu'il y en a davantage. */
+#overlay-description.is-collapsed.is-truncated {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+/* Pendant le geste, on masque seulement la barre de défilement : le bandeau garde overflow-y: auto en permanence
+   (le faire passer de « hidden » à « auto » après un geste pouvait bloquer le défilement du texte sur iOS). */
+.overlay-cartouche-slot.is-dragging .overlay-cartouche,
+.overlay-cartouche-slot.is-dragging .cartouche-more {
+  scrollbar-width: none;
+}
+
+.overlay-cartouche-slot.is-dragging .overlay-cartouche::-webkit-scrollbar,
+.overlay-cartouche-slot.is-dragging .cartouche-more::-webkit-scrollbar {
+  display: none;
+}
+
+/* RÈGLES TACTILES CONSTANTES : aucune ne change quand le bandeau se déplie ou se replie.
+   Sur iPhone, changer touch-action sur le texte au moment du dépliage laissait le défilement bloqué : il ne marchait que
+   si le doigt touchait la marge du bandeau, jamais le texte. Le texte n'a donc AUCUNE règle tactile (défilement natif) ;
+   seules les zones qui tirent le bandeau sont « none », en permanence : poignée, titre, bande de commande et calque posé
+   sur le texte replié. */
+.cartouche-handle,
+#overlay-title,
+.overlay-footer-right,
+.overlay-footer-right *,
+.text-drag-layer {
+  touch-action: none;
+}
+
+/* Texte replié, sur écran tactile : un calque transparent couvre le texte (tirer le bandeau, toucher pour déplier).
+   Déplié, il disparaît : le texte défile directement sous le doigt, sans calque ni écouteur entre les deux. */
+.text-drag-layer {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .cartouche-more {
+    position: relative;
+  }
+
+  .overlay-cartouche:not(.is-expanded) .text-drag-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    cursor: pointer;
+  }
+}
+
+/* Déplié : le texte défile dans SON conteneur (.cartouche-more) ; le bandeau ne défile plus. La poignée et le titre en
+   haut, la bande de commande en bas, restent fixes. C'est la structure habituelle d'un volet, que iOS gère sans surprise. */
+.overlay-cartouche.is-expanded {
+  overflow: hidden;
+}
+
+.overlay-cartouche.is-expanded .overlay-footer-left {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.overlay-cartouche.is-expanded .cartouche-more {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* en bout de texte, le défilement ne passe pas à la page derrière */
+  -webkit-overflow-scrolling: touch;
+}
+
+.overlay-cartouche.is-minimized {
+  padding-top: 1.1rem;
+  padding-bottom: 0.75rem;
+}
+
+.overlay-cartouche.is-minimized .cartouche-more,
+.overlay-cartouche.is-minimized .overlay-availability {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.overlay-cartouche.is-minimized #overlay-title {
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.overlay-cartouche.is-minimized .cartouche-handle::before {
+  transform: scaleX(1.35);
+}
+
+/* Réduit : titre à gauche, Commander à droite, sur une seule ligne (téléphone comme grand écran) */
+.overlay-cartouche.is-minimized {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.overlay-cartouche.is-minimized .overlay-footer-left {
+  flex: 1 1 auto;
+}
+
+.overlay-cartouche.is-minimized .overlay-footer-right {
+  width: auto;
+  flex-shrink: 0;
+  gap: 0;
+  align-items: center; /* Commander est centré sur la même ligne que le titre */
+}
+
+.overlay-cartouche.is-minimized #overlay-title {
+  line-height: 1.25;
+}
+
+/* ---------- Grand écran : bandeau fluide et panneau de commande ---------- */
+@media (min-width: 768px) {
+  /* Déployé ⇄ réduit : rien ne change d'alignement d'un coup (le passage de « en haut » à « centré » faisait sauter le
+     titre et Commander au début de l'animation). Tout reste aligné en haut ; Commander est recentré sur la ligne du titre
+     par une marge qui, elle, s'anime. */
+  .overlay-cartouche.is-minimized {
+    align-items: flex-start;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    margin-top: -0.28rem;
+  }
+
+  /* Tirages disponibles + Commander : un panneau à part, pleine hauteur jusqu'au bord de l'écran, un cran plus clair
+     que le texte et séparé de lui par un filet vertical. */
+  .overlay-footer-right {
+    border-left: 1px solid transparent;
+  }
+
+  .overlay-cartouche:not(.is-minimized) .overlay-footer-right {
+    align-self: stretch;
+    margin: -0.75rem calc(-1 * clamp(1.25rem, 4vw, 3rem)) -0.8rem 0;
+    padding: 0.75rem clamp(1.5rem, 4vw, 3rem) 0.8rem 2.25rem;
+    background-color: #1c1c1c;
+    border-left-color: rgba(255, 255, 255, 0.09);
+  }
+}
+
+/* ---------- Téléphone et tactile ---------- */
+/* Pas de survol au doigt : les titres des vignettes sont toujours affichés. */
+@media (hover: none), (max-width: 767px) {
+  .thumb-overlay {
+    opacity: 1;
+    padding: 0.6rem 0.7rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
+  }
+
+  .thumb-name {
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+
+  .thumb-location {
+    font-size: 0.66rem;
+    margin-top: 0.15rem;
+  }
+
+  /* Petite vignette : lieu abrégé au-delà de 2 lignes, la photo reste visible. Le pays reste entier dessous. */
+  .thumb-place {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --cartouche-reduit: 3.4rem; /* réduit : le titre seul, toute la place à la photo */
+  }
+
+  .overlay-cartouche-slot {
+    --cartouche-hauteur: 14rem;
+  }
+
+  /* Réduit : le titre seul, sans « Commander ». */
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    display: none;
+  }
+
+  /* Les tirages disponibles n'apparaissent qu'une fois le bandeau déplié en grand (texte long ou court). */
+  .overlay-cartouche:not(.is-expanded) .overlay-availability {
+    max-height: 0;
+    opacity: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .overlay-footer-right .cta {
+    margin-left: auto;
+  }
+
+  /* Pas de « Lire la suite » : le texte qui s'estompe et la poignée invitent à tirer le bandeau (ou à toucher le texte). */
+  .description-toggle {
+    display: none;
+  }
+
+  #overlay-description.is-collapsed.is-truncated {
+    cursor: pointer;
+  }
+
+  .overlay-cartouche {
+    padding: 1.1rem 1.25rem 0.9rem;
+  }
+
+  /* Bandeau compact : date et lieu sur une ligne, description sur 2 lignes (« Lire la suite » pour le reste) */
+  .overlay-meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Colonne à la largeur du bandeau : un lieu long est abrégé (…) au lieu d'élargir tout le texte hors de l'écran */
+  .overlay-cartouche:not(.is-minimized) .overlay-footer-left {
+    width: 100%;
+  }
+
+  #overlay-description.is-collapsed {
+    --lignes-replie: 2;
+  }
+
+  /* Le texte suit le réglage « Taille du texte » de l'iPhone (17 px par défaut), comme les légendes d'Instagram ;
+     les autres navigateurs gardent 14 px (la 2e déclaration est ignorée quand elle n'est pas comprise).
+     Le bandeau s'adapte à la taille choisie (variables --desc-lh et --meta-lh, voir syncTypeMetrics dans app.js). */
+  #overlay-description {
+    font-size: 0.875rem;
+    font: -apple-system-body;
+    line-height: var(--interligne);
+    --interligne: 1.286;
+  }
+
+  .overlay-meta {
+    font-size: 0.75rem;
+    font: -apple-system-caption1;
+  }
+
+  .availability-list li {
+    line-height: 1.55;
+  }
+
+  #overlay-title {
+    font-size: 1.3rem;
+  }
+
+  .overlay-footer {
+    gap: 0.4rem;
+  }
+
+  /* Tirages à gauche, Commander à droite, sur une même ligne */
+  .overlay-footer-right {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .overlay-footer-right .cta {
+    flex-shrink: 0;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    width: auto;
+  }
+
+  /* Tirages et Commander collés en bas du bandeau, dans TOUS les états (même marges replié ou déplié :
+     rien ne bouge à l'ouverture ; toujours atteignables quand le texte défile) */
+  .overlay-cartouche {
+    padding-bottom: 0;
+  }
+
+  .overlay-footer-right {
+    position: sticky;
+    bottom: 0;
+    padding: 0.45rem 0 0.7rem;
+    background: #141414;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    padding: 0;
+    align-items: center;
+  }
+
+  /* Bande de commande : de bord à bord du téléphone, un cran plus claire que le texte, séparée par un filet fin
+     (dépliée, un fondu estompe le texte qui passe dessous). */
+  .overlay-cartouche:not(.is-minimized) .overlay-footer-right {
+    align-self: stretch; /* le bandeau aligne ses enfants à gauche : sans cela la bande ne ferait que la largeur de son contenu */
+    align-items: flex-end; /* « Commander » collé en bas : il ne bouge pas quand les tirages apparaissent (bande plus haute) */
+    width: auto;
+    margin: auto -1.25rem 0; /* collée en bas même si le texte est court */
+    padding: 0.75rem 1.25rem max(0.9rem, env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, #1d1d1d, #191919);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* L'ombre au-dessus de la bande n'apparaît que s'il reste du texte à faire défiler (classe has-more, voir app.js),
+     et une ligne de respiration sous le texte l'empêche de finir sous cette ombre. */
+  .overlay-cartouche.is-expanded .overlay-footer-right::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 1.6rem;
+    background: linear-gradient(to bottom, rgba(20, 20, 20, 0), #141414);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .overlay-cartouche.is-expanded.has-more .overlay-footer-right::before {
+    opacity: 1;
+  }
+
+  .overlay-cartouche.is-expanded .cartouche-more {
+    padding-bottom: 1.5rem;
+  }
+
+  .overlay-arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.4rem;
+  }
+}
+
+
+/* ---------- Grand écran : « Commander » en panneau à droite, photo entière à gauche ---------- */
+@media (min-width: 1024px) {
+  :root {
+    --panneau-commande: clamp(26rem, 34vw, 34rem);
+  }
+
+  .overlay {
+    transition: opacity var(--fiche-fondu) ease, padding-right var(--volet-duree) var(--volet-courbe);
+  }
+
+  /* La fiche photo se rétrécit à gauche du panneau : photo, bandeau et flèches se recentrent en douceur. */
+  .overlay.order-open {
+    padding-right: var(--panneau-commande);
+  }
+
+  #request-modal {
+    background: transparent;
+    pointer-events: none; /* pas de voile : la photo reste visible et nette */
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 0;
+    opacity: 1;
+    transition: none;
+  }
+
+  #request-modal .modal-content {
+    pointer-events: auto;
+    width: var(--panneau-commande);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    --marge-x: 2.5rem;
+    --marge-bas: 1.5rem;
+    padding: 2rem var(--marge-x) var(--marge-bas);
+    display: flex; /* colonne : sur un grand écran, la zone teintée descend jusqu'en bas du panneau */
+    flex-direction: column;
+    transform: translateX(100%);
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
+    transition: transform var(--volet-duree) var(--volet-courbe);
+  }
+
+  #request-modal.is-open .modal-content {
+    transform: translateX(0);
+  }
+}
+
+/* ---------- Réservation enregistrée : seule la confirmation reste, centrée dans la page (voir showConfirmation) ---------- */
+#request-modal.is-confirmed .modal-content > :not(.modal-close, .reservation-resultat) {
+  display: none;
+}
+
+#request-modal.is-confirmed .modal-content {
+  max-width: 26rem;
+  padding: 3rem 2rem 2rem;
+  text-align: center;
+}
+
+#request-modal.is-confirmed .reservation-resultat {
+  margin: 0;
+  animation: confirmation-entree 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes confirmation-entree {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.confirmation-signe {
+  display: block;
+  margin: 0 auto 1.25rem;
+}
+
+.reservation-resultat h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.85rem;
+}
+
+.reservation-resultat p {
+  margin: 0 auto 0.5rem;
+  max-width: 20rem;
+  text-wrap: balance;
+}
+
+.reservation-resultat .confirmation-photo {
+  max-width: none;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.reservation-resultat .confirmation-reference {
+  margin-top: 1.25rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.reservation-resultat .confirmation-fermer {
+  margin-top: 1.25rem;
+}
+
+/* Grand écran : le panneau de droite devient une fenêtre centrée, sur un voile. */
+@media (min-width: 1024px) {
+  #request-modal.is-confirmed {
+    background: rgba(0, 0, 0, 0.6);
+    pointer-events: auto;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    transition: opacity 0.22s ease;
+  }
+
+  #request-modal.is-confirmed:not(.is-open) {
+    opacity: 0;
+  }
+
+  #request-modal.is-confirmed .modal-content {
+    width: 100%;
+    height: auto;
+    max-height: 90vh;
+    border-radius: 8px;
+    padding: 3rem 2rem 2rem;
+    transform: none;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transition: none;
+  }
+}
+
+/* Photo seule : un toucher sur la photo fait disparaître numéro, croix, flèches et bandeau (voir setImmersive). */
+#overlay-image {
+  cursor: pointer;
+}
+
+/* Souris : une petite loupe apparaît au survol de la photo (coin haut droit) ; « + » pour agrandir, « − » en photo seule. */
+.zoom-hint {
+  display: none;
+}
+
+@media (hover: hover) {
+  #overlay-image {
+    cursor: zoom-in;
+  }
+
+  .overlay.is-immersive #overlay-image {
+    cursor: zoom-out;
+  }
+
+  .zoom-hint {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(10, 10, 10, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    pointer-events: none; /* le survol reste sur la photo */
+    transition: opacity 0.2s ease;
+  }
+
+  #overlay-image:hover + .zoom-hint {
+    opacity: 1;
+  }
+
+  .overlay.is-immersive .zoom-plus {
+    display: none;
+  }
+}
+
+.overlay.is-immersive .overlay-topbar {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.overlay.is-immersive .overlay-arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay.is-immersive .overlay-cartouche-slot {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: height 0.35s ease, opacity 0.25s ease;
+}
+
+.overlay.is-immersive .overlay-stage {
+  padding: 0.25rem;
+}
+
+/* Téléphone en portrait : sans les tirages (visibles seulement déplié), le bandeau épouse son contenu
+   (titre, lieu, 2 lignes, bande Commander) au lieu de laisser un grand vide sous le texte. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .overlay-cartouche-slot:not(.is-minimized) {
+    /* 11,75 rem pour un texte à 14 px / 18 px ; ajouté : 2 lignes de texte et la ligne du lieu quand la taille du texte grandit */
+    --cartouche-hauteur: calc(11.75rem + 2 * (var(--desc-lh, 18px) - 18px) + (var(--meta-lh, 14.4px) - 14.4px));
+  }
+}
+
+/* ---------- Téléphone en paysage : le bandeau est réduit par défaut (voir app.js), le titre seul, la photo prend la hauteur ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --cartouche-reduit: 3.4rem;
+  }
+
+  .overlay-cartouche.is-minimized .overlay-footer-right {
+    display: none;
+  }
+
+  /* L'emplacement garde la hauteur du bandeau réduit : le texte monte PAR-DESSUS la photo, qui ne change jamais de taille. */
+  .overlay-cartouche-slot {
+    --cartouche-hauteur: var(--cartouche-reduit);
+  }
+
+  .overlay-cartouche.is-expanded {
+    max-height: 80vh;
+  }
+
+  /* Numéro et croix passent par-dessus la photo (dans les coins) : toute la hauteur revient à l'image. */
+  .overlay-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 7;
+    padding: 0.35rem 0.75rem;
+    pointer-events: none;
+  }
+
+  .overlay-close {
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .overlay-stage {
+    padding: 0.35rem 3.25rem 0.5rem;
+  }
+}

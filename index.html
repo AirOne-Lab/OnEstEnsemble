@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>On Est Ensemble</title>
+  <meta name="description" content="Photographies de voyage en tirages numérotés, au profit d'associations : Surfrider Foundation et Secours populaire.">
+  <!-- Aperçu du lien partagé (WhatsApp, messageries, réseaux) : adresses complètes obligatoires -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="On Est Ensemble">
+  <meta property="og:title" content="On Est Ensemble">
+  <meta property="og:description" content="Photographies de voyage en tirages numérotés, au profit d'associations : Surfrider Foundation et Secours populaire.">
+  <meta property="og:url" content="https://airone-lab.github.io/OnEstEnsemble/">
+  <meta property="og:image" content="https://airone-lab.github.io/OnEstEnsemble/partage/vignette.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="2000">
+  <meta property="og:image:height" content="1333">
+  <meta property="og:image:alt" content="Un bateau sur le lac Tanganyika sous un ciel gris">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=eb59adb5">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>On Est Ensemble</h1>
+      <div class="site-subtitle">
+        <p>Ces photographies ont été prises au fil de notre exploration du monde (Afrique, Amériques, Asie, Europe), entre octobre 2024 et décembre 2025.</p>
+        <p>Ce voyage nous a rendus pleinement conscients de la fragilité de notre espace de vie commun. Nous souhaitons aujourd'hui transmettre cette prise de conscience à travers cette galerie, <em>On Est Ensemble</em> : un nom qui porte en lui la solidarité, le soutien mutuel et l'unité, des valeurs essentielles face aux grands bouleversements qui dessinent notre avenir, à commencer par le changement climatique.</p>
+        <p>Nous sommes des voyageurs, des photographes amateurs. Ces images sont nées de ce que nous avons vu, et nous avons eu envie qu'elles servent à quelque chose. Nous croyons que toute action compte, aussi modeste soit-elle, dès lors qu'elle contribue à construire des futurs préférables. Nous proposons donc ces photographies en tirages numérotés, en série limitée, et une partie des bénéfices sera reversée à des associations. Pour l'ouverture de la galerie, et jusqu'au 1er mars 2027, c'est l'intégralité des bénéfices qui sera reversée à l'association de votre choix : la <a href="https://www.surfrider.fr/" target="_blank" rel="noopener">Surfrider Foundation</a>, qui protège les océans et le littoral, ou le <a href="https://www.secourspopulaire.fr/qui-sommes-nous/campagnes/vacances/" target="_blank" rel="noopener">Secours populaire</a>, qui offre à des enfants, des familles et des personnes âgées en situation de précarité la chance de découvrir l'ailleurs.</p>
+      </div>
+    </header>
+
+    <div class="gallery-bar">
+      <nav id="chapter-nav" class="chapter-nav" aria-label="Chapitres"></nav>
+      <div class="place-filter">
+        <button type="button" id="filter-location" class="place-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="place-list">
+          <span id="place-value">Lieu</span>
+        </button>
+        <div id="place-list" class="place-list" role="listbox" aria-label="Lieu" hidden></div>
+      </div>
+    </div>
+
+    <main id="grid-container" aria-live="polite"></main>
+    <p id="empty-state" class="empty-state" hidden>Aucune photo pour l'instant.</p>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay-topbar">
+      <span id="overlay-position" class="overlay-position"></span>
+      <button class="overlay-close" id="overlay-close" aria-label="Fermer">&times;</button>
+    </div>
+
+    <div class="overlay-stage">
+      <button class="overlay-arrow overlay-arrow-left" id="arrow-prev" aria-label="Photo précédente">&#8249;</button>
+      <div class="overlay-image-wrap">
+        <img id="overlay-image" src="" alt="">
+        <span class="zoom-hint" id="zoom-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/><path d="M7.8 10.5h5.4"/><path class="zoom-plus" d="M10.5 7.8v5.4"/>
+          </svg>
+        </span>
+      </div>
+      <button class="overlay-arrow overlay-arrow-right" id="arrow-next" aria-label="Photo suivante">&#8250;</button>
+    </div>
+
+    <div class="overlay-cartouche-slot" id="overlay-cartouche-slot">
+      <div class="overlay-footer overlay-cartouche">
+        <button id="cartouche-handle" class="cartouche-handle" type="button" aria-expanded="true" aria-label="Réduire le bandeau"></button>
+        <div class="overlay-footer-left">
+          <h2 id="overlay-title"></h2>
+          <div class="cartouche-more">
+            <p id="overlay-meta" class="overlay-meta"></p>
+            <div id="overlay-description" class="overlay-description is-collapsed"></div>
+            <button id="overlay-description-toggle" class="description-toggle" type="button" aria-expanded="false" aria-controls="overlay-description" hidden>Lire la suite</button>
+            <div class="text-drag-layer" id="text-drag-layer" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="overlay-footer-right">
+          <div id="overlay-availability" class="overlay-availability" hidden>
+            <p class="availability-heading">Tirages disponibles</p>
+            <ul class="availability-list">
+              <li id="avail-large"></li>
+              <li id="avail-small"></li>
+            </ul>
+          </div>
+          <button id="cta-interest" class="cta" hidden>Commander</button>
+          <span id="badge-sold-out" class="badge-sold-out" hidden>Épuisé</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="request-modal" class="modal" hidden>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close" aria-label="Fermer">&times;</button>
+      <h3>Commander un tirage numéroté</h3>
+      <p class="mention-haut"><span class="association-mention"></span> <span>Tirage d'art Digigraphie®, papier fine art, sans cadre.</span> <span>Réservation sans paiement&nbsp;: exemplaire mis de côté 7&nbsp;jours, détails pour l'envoi et IBAN échangés par email.</span></p>
+
+      <div class="format-group" id="format-group-large">
+        <div class="group-head">
+          <h4>Grands formats</h4>
+          <p id="avail-large-modal" class="group-availability"></p>
+        </div>
+        <table class="sizes-table">
+          <tbody id="sizes-table-large"></tbody>
+        </table>
+      </div>
+
+      <div class="format-group" id="format-group-small">
+        <div class="group-head">
+          <h4>Petit format</h4>
+          <p id="avail-small-modal" class="group-availability"></p>
+        </div>
+        <table class="sizes-table">
+          <tbody id="sizes-table-small"></tbody>
+        </table>
+      </div>
+
+      <form id="reservation-form" class="reservation-form" aria-labelledby="resa-titre" novalidate hidden>
+        <div class="resa-titre">
+          <h4 id="resa-titre">Votre réservation</h4>
+          <p>Complétez les champs ci-dessous.</p>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Format</span>
+            <select id="resa-format" name="format"></select>
+            <span class="field-error" data-erreur="format" hidden></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Pays de destination</span>
+            <select id="resa-pays" name="pays" autocomplete="country"></select>
+            <span class="field-error" data-erreur="pays" hidden></span>
+          </label>
+        </div>
+        <div id="resa-recap" class="resa-recap" aria-live="polite" hidden></div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Nom</span>
+            <input id="resa-nom" name="nom" type="text" autocomplete="name" maxlength="100" required>
+            <span class="field-error" data-erreur="nom" hidden></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Email</span>
+            <input id="resa-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <span class="field-error" data-erreur="email" hidden></span>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Don à</span>
+            <select id="resa-don" name="don"></select>
+            <span class="field-error" data-erreur="don" hidden></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Téléphone <small>facultatif</small></span>
+            <input id="resa-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Message <small>facultatif</small></span>
+          <textarea id="resa-message" name="message" rows="3" maxlength="1850"></textarea>
+        </label>
+        <div class="field-piege" aria-hidden="true">
+          <label>Ne pas remplir <input id="resa-piege" name="piege" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <label class="field field-consent">
+          <input id="resa-consentement" name="consentement" type="checkbox">
+          <span>J'accepte que mes coordonnées servent uniquement à traiter cette réservation.</span>
+        </label>
+        <span class="field-error" data-erreur="consentement" hidden></span>
+        <p id="resa-erreur" class="form-error" role="alert" hidden></p>
+        <button id="resa-envoyer" class="resa-bouton" type="submit">Réserver</button>
+      </form>
+      <div id="reservation-resultat" class="reservation-resultat" role="status" hidden></div>
+
+      <iframe id="tally-iframe" title="Formulaire de demande de tirage" src="" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <script src="js/config.js?v=cec151a7"></script>
+  <script src="js/reservation-logic.js?v=f822984f"></script>
+  <script src="js/app.js?v=7b21d4e4"></script>
+  <!-- Mesure du trafic, sans cookie (GoatCounter). Les visites en local ne sont pas comptées. -->
+  <script data-goatcounter="https://airone-lab.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
